@@ -22,7 +22,7 @@ impl Mesh {
         &self.index_buffer
     }
 
-    /// Get a reference to the device memory containing the buffers
+    /// Get the device memory containing the buffers
     pub(in crate::render) fn memory(self) -> GpuAllocatedMemory {
         self.memory
     }

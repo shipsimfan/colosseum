@@ -1,10 +1,14 @@
 # ToDo
- 1. Add raycasting
- 2. Add texture loading
- 3. Add PBR material system
- 4. Add physics system
- 5. Add collision system
- 6. Add color grading to tone map node
+ 1. Add texture loading
+ 2. Add PBR material system
+ 3. Add additional colliders
+   1. Add box collider
+   2. Add cylinder collider
+   3. Add sphere collider
+ 4. Add UI system
+ 5. Add physics system
+ 6. Add collision system
+ 7. Add color grading to tone map node
    1. Add CPU LUT type w/ SlotMap
    2. Add render side LUT (dedicated allocations)
    3. Add LUTs to transfer queue
@@ -14,8 +18,7 @@
    7. Add binding of descriptor set to tone map node
    8. Add sampling of LUT in tone map node fragment shader
    9. Add reading .cube files
- 7. Add audio system
- 8. Add UI system
+ 8. Add audio system
  9. Add gamepad support
  10. Add Poisson Disk PCF with kernel size controlled by shadow quality
  11. Add depth bias settings for shadow mapping

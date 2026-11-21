@@ -18,6 +18,7 @@ mod mesh;
 mod primitives;
 mod renderer;
 mod skybox;
+mod texture;
 
 pub use anti_aliasing::*;
 pub use assets::*;
@@ -29,6 +30,7 @@ pub use mesh::*;
 pub use primitives::*;
 pub use renderer::*;
 pub use skybox::*;
+pub use texture::*;
 
 /// Create the public facing resources
 pub(in crate::render) fn create_public_data_resources(

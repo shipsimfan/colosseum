@@ -20,6 +20,7 @@ alexandria = { git = "https://github.com/shipsimfan/alexandria", features = [
 argparse.git = "https://github.com/shipsimfan/lib-argparse"
 data-format.git = "https://github.com/shipsimfan/lib-data-format"
 json.git = "https://github.com/shipsimfan/lib-json"
+mosaic.git = "https://github.com/shipsimfan/mosaic"
 parthenon.git = "https://github.com/shipsimfan/parthenon"
 time.git = "https://github.com/shipsimfan/lib-time"
 
@@ -57,6 +58,7 @@ alexandria.workspace = true
 argparse.workspace = true
 data-format.workspace = true
 json.workspace = true
+mosaic.workspace = true
 parthenon.workspace = true
 time.workspace = true
 

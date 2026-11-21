@@ -24,6 +24,14 @@ impl Assets {
                 device,
             ),
             meshes: SlotMap::new(),
+            texture_allocator: GpuAllocator::new(
+                "Texture Allocator",
+                256 * 1024 * 1024, // 256 MB
+                64 * 1024,         // 64 KB
+                64 * 1024 * 1024,  // 64 MB
+                device,
+            ),
+            textures: SlotMap::new(),
         }
     }
 }

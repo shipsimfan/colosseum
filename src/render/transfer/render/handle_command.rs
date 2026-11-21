@@ -1,12 +1,13 @@
 use crate::{
     Result,
-    render::{Mesh, RenderGpuTransferQueue, Vertex, transfer::GpuTransferCommand},
+    render::{Mesh, RenderGpuTransferQueue, Texture, Vertex, transfer::GpuTransferCommand},
 };
 use alexandria::gpu::{
     VulkanBuffer, VulkanBufferCopy, VulkanCommandBuffer, VulkanCommandBufferSubmitInfo,
     VulkanFence, VulkanQueue, VulkanResult, VulkanSubmitInfo,
 };
 use colosseum_core::new_error;
+use mosaic::Image;
 
 impl RenderGpuTransferQueue {
     /// Handle a single command from the transfer queue, returning `true` if a command was handled
@@ -27,6 +28,14 @@ impl RenderGpuTransferQueue {
             GpuTransferCommand::Mesh { mesh, sender } => {
                 self.transfer_mesh(&mesh, queue)?;
                 sender.send(mesh)?;
+            }
+            GpuTransferCommand::Texture {
+                image,
+                texture,
+                sender,
+            } => {
+                self.transfer_texture(&image, &texture, queue)?;
+                sender.send(texture)?;
             }
         }
 
@@ -70,6 +79,16 @@ impl RenderGpuTransferQueue {
                 ),
             ],
         )
+    }
+
+    /// Transfer a texture to the GPU
+    pub(in crate::render::transfer::render) fn transfer_texture(
+        &mut self,
+        image: &Image,
+        texture: &Texture,
+        queue: &mut VulkanQueue,
+    ) -> Result<()> {
+        todo!()
     }
 }
 

@@ -3,6 +3,8 @@ use std::path::PathBuf;
 
 impl Assets {
     /// Load a mesh into the assets
+    ///
+    /// The mesh cannot be used in rendering until the [`LoadingMesh`] has completed
     pub fn load_mesh<P: Into<PathBuf>>(&self, path: P) -> LoadingMesh {
         let path = path.into();
 

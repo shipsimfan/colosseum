@@ -7,6 +7,7 @@ impl FileIoOperation {
             FileIoOperation::ReadFullFile(op) => op.execute(logger),
             FileIoOperation::WriteFullFile(op) => op.execute(logger),
             FileIoOperation::ReadMeshFile(op) => op.execute(logger),
+            FileIoOperation::ReadImageFile(op) => op.execute(logger),
         }
     }
 }

@@ -47,6 +47,7 @@ dependencies = [
  "colosseum-macros",
  "data-format",
  "json",
+ "mosaic",
  "parthenon",
  "time",
 ]
@@ -149,6 +150,14 @@ version = "4.0.2"
 source = "git+https://github.com/shipsimfan/lib-argparse#fb50575c0d8bcc8cccd785788456f002a88ec45e"
 dependencies = [
  "proc-macro-util",
+]
+
+[[package]]
+name = "mosaic"
+version = "0.2.0"
+source = "git+https://github.com/shipsimfan/mosaic#c4125763fdfc085f74d0e1590b4c8758f899c163"
+dependencies = [
+ "dioptra",
 ]
 
 [[package]]

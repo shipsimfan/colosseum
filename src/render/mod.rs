@@ -18,6 +18,7 @@ mod transfer;
 pub use public_data::*;
 
 pub use alexandria::gpu::{VulkanShaderModuleCode as ShaderCode, compile_shader};
+pub use mosaic::*;
 
 pub(crate) use init::*;
 pub(crate) use objects::*;

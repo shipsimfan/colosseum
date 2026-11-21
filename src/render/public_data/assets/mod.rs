@@ -1,6 +1,6 @@
 use crate::{
     FileIo,
-    render::{GpuTransferQueue, GraphicsDevice, Mesh},
+    render::{GpuTransferQueue, GraphicsDevice, Mesh, Texture},
 };
 use alexandria::SlotMap;
 use std::sync::Arc;
@@ -8,11 +8,15 @@ use std::sync::Arc;
 mod allocator;
 
 mod complete_mesh;
+mod complete_texture;
 mod create_mesh;
+mod create_texture;
 mod get;
 mod load_mesh;
+mod load_texture;
 mod new;
 mod remove_mesh;
+mod remove_texture;
 
 pub(in crate::render) use allocator::*;
 
@@ -32,4 +36,10 @@ pub struct Assets {
 
     /// The set of meshes that have been loaded
     meshes: SlotMap<Mesh>,
+
+    /// The allocator for textures
+    texture_allocator: GpuAllocator,
+
+    /// The set of textures that have been loaded
+    textures: SlotMap<Texture>,
 }
