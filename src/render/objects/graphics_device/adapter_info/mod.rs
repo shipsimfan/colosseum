@@ -2,7 +2,6 @@ use alexandria::{
     MemorySize, Uuid,
     gpu::{VulkanAdapter, VulkanAdapterMemoryProperties, VulkanAdapterType, VulkanFormat},
 };
-use std::sync::Arc;
 
 mod deref;
 mod eq;
@@ -37,5 +36,5 @@ pub(in crate::render::objects::graphics_device) struct VulkanAdapterInfo<'instan
     device_local_vram: MemorySize,
 
     /// The memory properties of this adapter
-    memory_properties: Arc<VulkanAdapterMemoryProperties>,
+    memory_properties: VulkanAdapterMemoryProperties,
 }

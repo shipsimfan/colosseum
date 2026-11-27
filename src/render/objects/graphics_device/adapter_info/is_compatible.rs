@@ -12,7 +12,6 @@ use alexandria::{
     },
 };
 use colosseum_core::{Logger, new_error};
-use std::sync::Arc;
 
 impl<'instance> VulkanAdapterInfo<'instance> {
     /// Is adapter compatible with the surface and suitable for rendering?
@@ -50,7 +49,7 @@ impl<'instance> VulkanAdapterInfo<'instance> {
             };
 
         // Get the memory properties of the adapter and the total amount of device-local VRAM available
-        let memory_properties = Arc::new(adapter.get_memory_properties());
+        let memory_properties = adapter.get_memory_properties();
         let mut device_local_vram = 0;
         for memory_type in memory_properties.memory_types() {
             if memory_type.device_local() {

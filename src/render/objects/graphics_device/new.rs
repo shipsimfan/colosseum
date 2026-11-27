@@ -75,6 +75,15 @@ impl GraphicsDevice {
                 new_error!("unable to set object name for render queue - {}", error)
             })?;
 
+        // Create the graphics device
+        let device = Arc::new(GraphicsDevice {
+            logger: logger.clone(),
+            device,
+            render_queue_family: adapter.graphics_queue_family_index(),
+            swapchain_format: adapter.swapchain_format(),
+            memory_properties: adapter.memory_properties().clone(),
+        });
+
         // Create the transfer queue
         let (transfer_queue, gpu_transfer_queue) = match adapter.transfer_queue_family_index() {
             Some(_) => {
@@ -87,30 +96,19 @@ impl GraphicsDevice {
                     })?;
 
                 (
-                    GpuTransferQueue::new_dedicated(
-                        thread_manager,
-                        &device,
-                        queue,
-                        adapter.memory_properties(),
-                    )?,
+                    GpuTransferQueue::new_dedicated(thread_manager, queue, &device)?,
                     None,
                 )
             }
             None => {
                 let (transfer_queue, gpu_transfer_queue) =
-                    GpuTransferQueue::new(&device, &mut render_queue, adapter.memory_properties())?;
+                    GpuTransferQueue::new(&mut render_queue, &device)?;
                 (transfer_queue, Some(gpu_transfer_queue))
             }
         };
 
         Ok((
-            Arc::new(GraphicsDevice {
-                logger: logger.clone(),
-                device,
-                render_queue_family: adapter.graphics_queue_family_index(),
-                swapchain_format: adapter.swapchain_format(),
-                memory_properties: adapter.memory_properties().clone(),
-            }),
+            device,
             RenderQueue::new(render_queue),
             transfer_queue,
             gpu_transfer_queue,

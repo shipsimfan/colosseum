@@ -1,8 +1,11 @@
 use crate::{
     Result,
-    render::{GpuTransferQueue, LoadingMesh, Mesh, transfer::GpuTransferCommand},
+    render::{
+        GpuTransferQueue, LoadingMesh, LoadingTexture, Mesh, Texture, transfer::GpuTransferCommand,
+    },
 };
 use colosseum_core::{new_error, single_value_channel};
+use mosaic::Image4;
 
 impl GpuTransferQueue {
     /// Transfer a mesh to the GPU
@@ -15,5 +18,24 @@ impl GpuTransferQueue {
             .map_err(|_| new_error!("unable to load mesh - GPU transfer queue closed"))?;
 
         Ok(transfer)
+    }
+
+    /// Transfer a texture to the GPU
+    pub(in crate::render) fn transfer_texture(
+        &self,
+        image: Image4,
+        texture: Texture,
+    ) -> Result<LoadingTexture> {
+        let (sender, receiver) = single_value_channel(false)?;
+
+        self.queue
+            .send(GpuTransferCommand::Texture {
+                image,
+                texture,
+                sender,
+            })
+            .map_err(|_| new_error!("unable to load texture - GPU transfer queue closed"))?;
+
+        Ok(LoadingTexture::new_transfer(receiver))
     }
 }

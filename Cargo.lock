@@ -4,8 +4,8 @@ version = 4
 
 [[package]]
 name = "alexandria"
-version = "0.21.0"
-source = "git+https://github.com/shipsimfan/alexandria#4b7a1eff0741a3e4880aac2135fd2f99f28f1c30"
+version = "0.22.0"
+source = "git+https://github.com/shipsimfan/alexandria#4c248efbf63710df37956f7bdd3977dafcc2f765"
 dependencies = [
  "alexandria-macros",
  "data-format",
@@ -21,8 +21,8 @@ dependencies = [
 
 [[package]]
 name = "alexandria-macros"
-version = "0.21.0"
-source = "git+https://github.com/shipsimfan/alexandria#4b7a1eff0741a3e4880aac2135fd2f99f28f1c30"
+version = "0.22.0"
+source = "git+https://github.com/shipsimfan/alexandria#4c248efbf63710df37956f7bdd3977dafcc2f765"
 dependencies = [
  "proc-macro-util",
 ]
@@ -101,8 +101,8 @@ source = "git+https://github.com/shipsimfan/lib-data-structures#ce0122c3869d1def
 
 [[package]]
 name = "dioptra"
-version = "1.1.2"
-source = "git+https://github.com/shipsimfan/lib-dioptra#a094a64268dd96f9202a0a570a830e3dc845d413"
+version = "1.2.0"
+source = "git+https://github.com/shipsimfan/lib-dioptra#af3eb1e222b77fe22a4abead2d262d6d4a16269d"
 dependencies = [
  "data-format",
  "vulkan",
@@ -162,8 +162,8 @@ dependencies = [
 
 [[package]]
 name = "parthenon"
-version = "1.0.1"
-source = "git+https://github.com/shipsimfan/parthenon#676304e9ad3bfb0577ff4878feeb6f38832dfb2d"
+version = "1.1.0"
+source = "git+https://github.com/shipsimfan/parthenon#c050ee551d69a7f684a7d91ac8e478bccd51a19b"
 dependencies = [
  "dioptra",
  "lct-streams",
@@ -202,8 +202,8 @@ dependencies = [
 
 [[package]]
 name = "vulkan"
-version = "0.13.0"
-source = "git+https://github.com/shipsimfan/lib-vulkan#451c4022d41d418c92431502d355b21b17fbeace"
+version = "0.14.0"
+source = "git+https://github.com/shipsimfan/lib-vulkan#ed77577771e202d74d417db7c3123576e090d035"
 dependencies = [
  "wayland",
  "win32",

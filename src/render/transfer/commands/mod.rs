@@ -1,6 +1,6 @@
 use crate::render::{Mesh, Texture};
 use colosseum_core::SingleValueSender;
-use mosaic::Image;
+use mosaic::Image4;
 
 /// Transfer something to the GPU
 pub(in crate::render::transfer) enum GpuTransferCommand {
@@ -16,9 +16,9 @@ pub(in crate::render::transfer) enum GpuTransferCommand {
     /// Transfer a texture to the GPU
     Texture {
         /// The image to be transferred
-        image: Image,
+        image: Image4,
 
-        /// The texture to be transferred
+        /// The texture which is the destination of the transfer
         texture: Texture,
 
         /// The sender for the completion state

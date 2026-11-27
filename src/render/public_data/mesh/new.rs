@@ -22,8 +22,6 @@ impl Mesh {
             memory,
         };
 
-        let loading_mesh = transfer_queue.transfer_mesh(mesh)?;
-
-        Ok(loading_mesh)
+        transfer_queue.transfer_mesh(mesh)
     }
 }

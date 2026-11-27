@@ -1,17 +1,15 @@
 use crate::render::GpuAllocatedMemory;
-use alexandria::gpu::{VulkanImage, VulkanImageView};
+use alexandria::gpu::VulkanImageView;
 
 mod loading;
 
 mod get;
+mod new;
 
 pub use loading::*;
 
 /// A texture resource accessible to games
 pub struct Texture {
-    /// The image on the GPU
-    image: VulkanImage,
-
     /// The image view for sampling this texture
     image_view: VulkanImageView,
 

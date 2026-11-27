@@ -2,12 +2,17 @@ use crate::{
     Result,
     render::{Mesh, RenderGpuTransferQueue, Texture, Vertex, transfer::GpuTransferCommand},
 };
-use alexandria::gpu::{
-    VulkanBuffer, VulkanBufferCopy, VulkanCommandBuffer, VulkanCommandBufferSubmitInfo,
-    VulkanFence, VulkanQueue, VulkanResult, VulkanSubmitInfo,
+use alexandria::{
+    gpu::{
+        VK_QUEUE_FAMILY_IGNORED, VulkanAccessFlag, VulkanBuffer, VulkanBufferCopy,
+        VulkanBufferImageCopy, VulkanCommandBuffer, VulkanCommandBufferSubmitInfo, VulkanFence,
+        VulkanImage, VulkanImageAspectFlag, VulkanImageLayout, VulkanImageMemoryBarrier,
+        VulkanPipelineStageFlag, VulkanQueue, VulkanResult, VulkanSubmitInfo,
+    },
+    math::{Color4u, Srgb, Vector2u},
 };
 use colosseum_core::new_error;
-use mosaic::Image;
+use mosaic::Image4;
 
 impl RenderGpuTransferQueue {
     /// Handle a single command from the transfer queue, returning `true` if a command was handled
@@ -84,14 +89,29 @@ impl RenderGpuTransferQueue {
     /// Transfer a texture to the GPU
     pub(in crate::render::transfer::render) fn transfer_texture(
         &mut self,
-        image: &Image,
+        image: &Image4,
         texture: &Texture,
         queue: &mut VulkanQueue,
     ) -> Result<()> {
-        todo!()
+        let command_buffer = &mut self.command_pool[self.command_buffer_id];
+
+        let image_size = image.pixels().len() * std::mem::size_of::<Color4u<Srgb>>();
+        self.staging_buffer.resize(image_size)?;
+
+        let staging_buffer = self.staging_buffer.set(image.pixels(), 0)?;
+
+        copy_image(
+            command_buffer,
+            queue,
+            &mut self.fence,
+            staging_buffer,
+            texture.image(),
+            (image.width() as u32, image.height() as u32),
+        )
     }
 }
 
+/// Perform the buffer copy operations on the GPU
 fn copy_buffers<const N: usize>(
     command_buffer: &mut VulkanCommandBuffer,
     queue: &mut VulkanQueue,
@@ -135,7 +155,111 @@ fn copy_buffers<const N: usize>(
     );
     fence
         .reset()
-        .map_err(|error| new_error!("unable to reset transfer fence - {}", error))?;
+        .map_err(|error| new_error!("unable to reset transfer fence - {}", error))
+}
 
-    Ok(())
+/// Perform the image copy operation on the GPU
+fn copy_image<S: Into<Vector2u>>(
+    command_buffer: &mut VulkanCommandBuffer,
+    queue: &mut VulkanQueue,
+    fence: &mut VulkanFence,
+    src: &VulkanBuffer,
+    dst: &VulkanImage,
+    size: S,
+) -> Result<()> {
+    // Start the command buffer
+    command_buffer
+        .begin(None)
+        .map_err(|error| new_error!("unable to begin transfer command buffer - {}", error))?;
+
+    // Transition the destination image to the transfer destination layout
+    command_buffer.cmd_pipeline_barrier2(
+        0,
+        &[],
+        &[],
+        &[VulkanImageMemoryBarrier::new(
+            VulkanPipelineStageFlag::TopOfPipe,
+            VulkanAccessFlag::None,
+            VulkanPipelineStageFlag::AllTransfer,
+            VulkanAccessFlag::TransferWrite,
+            VulkanImageLayout::Undefined,
+            VulkanImageLayout::TransferDstOptimal,
+            VK_QUEUE_FAMILY_IGNORED,
+            VK_QUEUE_FAMILY_IGNORED,
+            dst,
+            VulkanImageAspectFlag::Color,
+            0,
+            1,
+            0,
+            1,
+        )],
+    );
+
+    // Copy the data from the staging buffer to the image
+    command_buffer.cmd_copy_buffer_to_image(
+        src,
+        dst,
+        VulkanImageLayout::TransferDstOptimal,
+        &[VulkanBufferImageCopy::new(
+            0,
+            0,
+            0,
+            VulkanImageAspectFlag::Color,
+            0,
+            0,
+            1,
+            (0, 0, 0),
+            size.into().extend(1),
+        )],
+    );
+
+    // Transition the destination image to the shader read layout
+    command_buffer.cmd_pipeline_barrier2(
+        0,
+        &[],
+        &[],
+        &[VulkanImageMemoryBarrier::new(
+            VulkanPipelineStageFlag::AllTransfer,
+            VulkanAccessFlag::TransferWrite,
+            VulkanPipelineStageFlag::FragmentShader,
+            VulkanAccessFlag::ShaderRead,
+            VulkanImageLayout::TransferDstOptimal,
+            VulkanImageLayout::ShaderReadOnlyOptimal,
+            VK_QUEUE_FAMILY_IGNORED,
+            VK_QUEUE_FAMILY_IGNORED,
+            dst,
+            VulkanImageAspectFlag::Color,
+            0,
+            1,
+            0,
+            1,
+        )],
+    );
+
+    // Submit the copy commands
+    command_buffer
+        .end()
+        .map_err(|error| new_error!("unable to end transfer command buffer - {}", error))?;
+    queue
+        .submit(
+            &[VulkanSubmitInfo::new(
+                0,
+                &[],
+                &[VulkanCommandBufferSubmitInfo::new(command_buffer, 0)],
+                &[],
+            )],
+            Some(fence),
+        )
+        .map_err(|error| new_error!("unable to submit transfer command buffer - {}", error))?;
+
+    // Wait for the copy commands to complete
+    assert_eq!(
+        fence
+            .wait(u64::MAX)
+            .map_err(|error| new_error!("unable to wait for transfer fence - {}", error))?,
+        VulkanResult::VkSuccess
+    );
+    fence
+        .reset()
+        .map_err(|error| new_error!("unable to reset transfer fence - {}", error))
 }

@@ -3,7 +3,6 @@ use alexandria::{
     MemorySize, Uuid,
     gpu::{VulkanAdapterMemoryProperties, VulkanFormat},
 };
-use std::sync::Arc;
 
 impl<'instance> VulkanAdapterInfo<'instance> {
     /// Get the name of this adapter
@@ -37,7 +36,7 @@ impl<'instance> VulkanAdapterInfo<'instance> {
     }
 
     /// Get the memory properties of this adapter
-    pub fn memory_properties(&self) -> &Arc<VulkanAdapterMemoryProperties> {
+    pub fn memory_properties(&self) -> &VulkanAdapterMemoryProperties {
         &self.memory_properties
     }
 }

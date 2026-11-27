@@ -1,8 +1,8 @@
 use crate::{
     Result, UserEvent,
-    render::{GpuTransferQueue, RenderGpuTransferQueue},
+    render::{GpuTransferQueue, GraphicsDevice, RenderGpuTransferQueue},
 };
-use alexandria::gpu::{VulkanAdapterMemoryProperties, VulkanDevice, VulkanQueue};
+use alexandria::gpu::VulkanQueue;
 use colosseum_core::{ThreadManager, logger};
 use std::sync::{Arc, mpsc::channel};
 
@@ -10,12 +10,11 @@ impl GpuTransferQueue {
     /// Create a new [`GpuTransferQueue`] with a dedicated transfer queue
     pub(in crate::render) fn new_dedicated(
         thread_manager: &ThreadManager<UserEvent>,
-        device: &VulkanDevice,
         mut device_queue: VulkanQueue,
-        memory_properties: &Arc<VulkanAdapterMemoryProperties>,
+        device: &Arc<GraphicsDevice>,
     ) -> Result<GpuTransferQueue> {
         let (transfer_queue, render_transfer_queue) =
-            GpuTransferQueue::new(device, &mut device_queue, memory_properties)?;
+            GpuTransferQueue::new(&mut device_queue, device)?;
 
         let logger = logger!("gpu-transfer");
         thread_manager.spawn(
@@ -31,15 +30,13 @@ impl GpuTransferQueue {
 
     /// Create a new [`GpuTransferQueue`] without a dedicated transfer queue
     pub(in crate::render) fn new(
-        device: &VulkanDevice,
         device_queue: &mut VulkanQueue,
-        memory_properties: &Arc<VulkanAdapterMemoryProperties>,
+        device: &Arc<GraphicsDevice>,
     ) -> Result<(GpuTransferQueue, RenderGpuTransferQueue)> {
         let (queue, receiver) = channel();
 
         let transfer_queue = GpuTransferQueue { queue };
-        let render_transfer_queue =
-            RenderGpuTransferQueue::new(device_queue, &memory_properties, device, receiver)?;
+        let render_transfer_queue = RenderGpuTransferQueue::new(device_queue, device, receiver)?;
 
         Ok((transfer_queue, render_transfer_queue))
     }

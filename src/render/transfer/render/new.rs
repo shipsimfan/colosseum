@@ -1,14 +1,11 @@
 use crate::{
     Result,
     render::{
-        RenderGpuTransferQueue,
+        GraphicsDevice, RenderGpuTransferQueue,
         transfer::{GpuTransferCommand, StagingBuffer},
     },
 };
-use alexandria::gpu::{
-    VulkanAdapterMemoryProperties, VulkanCommandBufferLevel, VulkanCommandPoolCreateFlag,
-    VulkanDevice, VulkanQueue,
-};
+use alexandria::gpu::{VulkanCommandBufferLevel, VulkanCommandPoolCreateFlag, VulkanQueue};
 use colosseum_core::new_error;
 #[cfg(debug_assertions)]
 use std::ffi::CString;
@@ -18,8 +15,7 @@ impl RenderGpuTransferQueue {
     /// Create a new [`RenderGpuTransferQueue`]
     pub(in crate::render::transfer) fn new(
         queue: &mut VulkanQueue,
-        memory_properties: &Arc<VulkanAdapterMemoryProperties>,
-        device: &VulkanDevice,
+        device: &Arc<GraphicsDevice>,
         receiver: Receiver<GpuTransferCommand>,
     ) -> Result<RenderGpuTransferQueue> {
         // Create the transfer command pool and command buffer
@@ -76,8 +72,7 @@ impl RenderGpuTransferQueue {
         let staging_buffer = StagingBuffer::new(
             "General Staging Buffer",
             32 * 1024, // 32 KB
-            device.clone(),
-            &memory_properties,
+            device,
         )?;
 
         Ok(RenderGpuTransferQueue {

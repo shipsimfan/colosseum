@@ -1,7 +1,6 @@
 use adapter_info::*;
 use alexandria::gpu::{VulkanAdapterMemoryProperties, VulkanDevice, VulkanFormat};
 use colosseum_core::Logger;
-use std::sync::Arc;
 
 mod adapter_info;
 
@@ -26,5 +25,5 @@ pub(crate) struct GraphicsDevice {
     swapchain_format: VulkanFormat,
 
     /// The memory properties of the device
-    memory_properties: Arc<VulkanAdapterMemoryProperties>,
+    memory_properties: VulkanAdapterMemoryProperties,
 }

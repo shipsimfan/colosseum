@@ -1,5 +1,5 @@
-use commands::GpuTransferCommand;
-use staging_buffer::StagingBuffer;
+use commands::*;
+use staging_buffer::*;
 use std::sync::mpsc::Sender;
 
 mod commands;
