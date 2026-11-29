@@ -32,6 +32,7 @@ impl Assets {
                 device,
             ),
             textures: SlotMap::new(),
+            transferred_textures: Vec::new(),
         }
     }
 }

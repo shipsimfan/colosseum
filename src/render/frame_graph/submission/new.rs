@@ -15,6 +15,7 @@ impl FrameGraphSubmissionSystem {
             primary_command_buffer: 0,
             frame_index: 0,
             resources: 0,
+            assets_index: 0,
             access: WorldAccess::Exclusive,
         }
     }

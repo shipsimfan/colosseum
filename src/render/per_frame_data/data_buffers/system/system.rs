@@ -53,11 +53,7 @@ impl System for CopySystem {
                 .get_mut()
                 .get_resource_at_index_mut(self.gpu_data_buffers_index)
         };
-        let frame_index = unsafe {
-            world
-                .get_mut()
-                .get_resource_at_index(self.frame_index_index)
-        };
+        let frame_index = unsafe { world.get().get_resource_at_index(self.frame_index_index) };
 
         CopySystem::run(
             &frame_index,

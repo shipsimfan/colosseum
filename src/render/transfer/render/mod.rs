@@ -25,4 +25,10 @@ pub(in crate::render) struct RenderGpuTransferQueue {
 
     /// The staging buffer to copy data with
     staging_buffer: StagingBuffer,
+
+    /// The source queue family for image transfer operations
+    source_queue_family: u32,
+
+    /// The destination queue family for image transfer operations
+    destination_queue_family: u32,
 }

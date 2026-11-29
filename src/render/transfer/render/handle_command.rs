@@ -107,6 +107,8 @@ impl RenderGpuTransferQueue {
             staging_buffer,
             texture.image(),
             (image.width() as u32, image.height() as u32),
+            self.source_queue_family,
+            self.destination_queue_family,
         )
     }
 }
@@ -166,6 +168,8 @@ fn copy_image<S: Into<Vector2u>>(
     src: &VulkanBuffer,
     dst: &VulkanImage,
     size: S,
+    source_queue_family: u32,
+    destination_queue_family: u32,
 ) -> Result<()> {
     // Start the command buffer
     command_buffer
@@ -213,7 +217,7 @@ fn copy_image<S: Into<Vector2u>>(
         )],
     );
 
-    // Transition the destination image to the shader read layout
+    // Transition the destination image to the render queue
     command_buffer.cmd_pipeline_barrier2(
         0,
         &[],
@@ -221,12 +225,12 @@ fn copy_image<S: Into<Vector2u>>(
         &[VulkanImageMemoryBarrier::new(
             VulkanPipelineStageFlag::AllTransfer,
             VulkanAccessFlag::TransferWrite,
-            VulkanPipelineStageFlag::FragmentShader,
-            VulkanAccessFlag::ShaderRead,
+            VulkanPipelineStageFlag::None,
+            VulkanAccessFlag::None,
             VulkanImageLayout::TransferDstOptimal,
             VulkanImageLayout::ShaderReadOnlyOptimal,
-            VK_QUEUE_FAMILY_IGNORED,
-            VK_QUEUE_FAMILY_IGNORED,
+            source_queue_family,
+            destination_queue_family,
             dst,
             VulkanImageAspectFlag::Color,
             0,

@@ -1,10 +1,3 @@
-use alexandria::gpu::{
-    VulkanCommandBufferSubmitInfo, VulkanPipelineStageFlag, VulkanSemaphoreSubmitInfo,
-    VulkanSubmitInfo,
-};
-use colosseum_core::new_error;
-use colosseum_ecs::World;
-
 use crate::{
     Result,
     render::{
@@ -12,6 +5,12 @@ use crate::{
         RenderQueue, per_frame_data::data_buffers::CopySystem,
     },
 };
+use alexandria::gpu::{
+    VulkanCommandBufferSubmitInfo, VulkanPipelineStageFlag, VulkanSemaphoreSubmitInfo,
+    VulkanSubmitInfo,
+};
+use colosseum_core::new_error;
+use colosseum_ecs::World;
 
 impl CopySystem {
     /// Run the copy system
@@ -24,11 +23,13 @@ impl CopySystem {
         gpu_data_buffers: &mut GpuDataBuffers,
         world: &mut World,
     ) -> Result<()> {
+        // Begin the copy command buffer
         let cmd_buffer = &mut copy_command_buffer[frame_index];
         cmd_buffer
             .begin(None)
             .map_err(|error| new_error!("unable to begin copy command buffer - {}", error))?;
 
+        // Copy the per-frame data
         #[cfg(debug_assertions)]
         let mut debug_label =
             cmd_buffer.cmd_begin_debug_utils_label(c"Copy", (0.85, 0.75, 0.3, 1.0));
@@ -48,6 +49,7 @@ impl CopySystem {
         #[cfg(debug_assertions)]
         drop(debug_label);
 
+        // Submit the copy commands
         cmd_buffer
             .end()
             .map_err(|error| new_error!("unable to end copy command buffer - {}", error))?;

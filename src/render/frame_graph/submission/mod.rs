@@ -29,6 +29,9 @@ pub(in crate::render::frame_graph) struct FrameGraphSubmissionSystem {
     /// The index of the resources container
     resources: usize,
 
+    /// The index of the asset manager
+    assets_index: usize,
+
     /// The access used by this system
     access: WorldAccess,
 }

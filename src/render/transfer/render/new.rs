@@ -5,7 +5,9 @@ use crate::{
         transfer::{GpuTransferCommand, StagingBuffer},
     },
 };
-use alexandria::gpu::{VulkanCommandBufferLevel, VulkanCommandPoolCreateFlag, VulkanQueue};
+use alexandria::gpu::{
+    VK_QUEUE_FAMILY_IGNORED, VulkanCommandBufferLevel, VulkanCommandPoolCreateFlag, VulkanQueue,
+};
 use colosseum_core::new_error;
 #[cfg(debug_assertions)]
 use std::ffi::CString;
@@ -17,6 +19,7 @@ impl RenderGpuTransferQueue {
         queue: &mut VulkanQueue,
         device: &Arc<GraphicsDevice>,
         receiver: Receiver<GpuTransferCommand>,
+        destination_queue_family: Option<u32>,
     ) -> Result<RenderGpuTransferQueue> {
         // Create the transfer command pool and command buffer
         let mut command_pool = device
@@ -81,6 +84,11 @@ impl RenderGpuTransferQueue {
             command_buffer_id,
             fence,
             staging_buffer,
+            source_queue_family: match destination_queue_family {
+                Some(_) => queue.queue_family(),
+                None => VK_QUEUE_FAMILY_IGNORED,
+            },
+            destination_queue_family: destination_queue_family.unwrap_or(VK_QUEUE_FAMILY_IGNORED),
         })
     }
 }

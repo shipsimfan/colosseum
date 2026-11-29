@@ -6,6 +6,7 @@ mod commands;
 mod render;
 mod staging_buffer;
 
+mod get;
 mod new;
 mod thread;
 mod transfer;
@@ -16,4 +17,10 @@ pub(in crate::render) use render::*;
 pub(crate) struct GpuTransferQueue {
     /// The sender for the transfer commands
     queue: Sender<GpuTransferCommand>,
+
+    /// The source queue family index for transferred textures
+    src_queue_family_index: u32,
+
+    /// The destination queue family index for transferred textures
+    dst_queue_family_index: u32,
 }

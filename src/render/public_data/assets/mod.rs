@@ -2,7 +2,7 @@ use crate::{
     FileIo,
     render::{GpuTransferQueue, GraphicsDevice, Mesh, Texture},
 };
-use alexandria::SlotMap;
+use alexandria::{Id, SlotMap};
 use std::sync::Arc;
 
 mod allocator;
@@ -12,6 +12,7 @@ mod complete_texture;
 mod create_mesh;
 mod create_texture;
 mod get;
+mod insert_texture_barriers;
 mod load_mesh;
 mod load_texture;
 mod new;
@@ -42,4 +43,7 @@ pub struct Assets {
 
     /// The set of textures that have been loaded
     textures: SlotMap<Texture>,
+
+    /// The set of textures that need acquire pipeline barriers
+    transferred_textures: Vec<Id<Texture>>,
 }

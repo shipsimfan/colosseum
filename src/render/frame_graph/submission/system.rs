@@ -1,7 +1,7 @@
 use crate::{
     Result,
     render::{
-        FrameIndex, RenderCommandBuffer,
+        Assets, FrameIndex, RenderCommandBuffer,
         frame_graph::{FrameGraphResources, FrameGraphSubmissionSystem},
     },
 };
@@ -15,6 +15,7 @@ impl System for FrameGraphSubmissionSystem {
             world.get_or_reserve_permanent_resource_index::<RenderCommandBuffer>();
         self.frame_index = world.get_or_reserve_permanent_resource_index::<FrameIndex>();
         self.resources = world.get_or_reserve_permanent_resource_index::<FrameGraphResources>();
+        self.assets_index = world.get_or_reserve_permanent_resource_index::<Assets>();
 
         for node in &mut self.nodes {
             node.initialize(world);
@@ -45,11 +46,19 @@ impl System for FrameGraphSubmissionSystem {
                 .get_mut()
                 .get_resource_at_index_mut::<FrameGraphResources>(self.resources)
         };
+        let mut assets = unsafe {
+            world
+                .get_mut()
+                .get_resource_at_index_mut::<Assets>(self.assets_index)
+        };
 
         // Begin the command buffer
         primary_command_buffer
             .begin(None)
             .map_err(|error| new_error!("unable to begin render command buffer - {}", error))?;
+
+        // Insert pipeline barriers for transferred textures
+        assets.insert_texture_barriers(primary_command_buffer);
 
         // Submit each node
         let mut barriers = self.barriers.as_slice();

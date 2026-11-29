@@ -2,7 +2,7 @@ use crate::{
     Result, UserEvent,
     render::{GpuTransferQueue, GraphicsDevice, RenderGpuTransferQueue},
 };
-use alexandria::gpu::VulkanQueue;
+use alexandria::gpu::{VK_QUEUE_FAMILY_IGNORED, VulkanQueue};
 use colosseum_core::{ThreadManager, logger};
 use std::sync::{Arc, mpsc::channel};
 
@@ -12,9 +12,10 @@ impl GpuTransferQueue {
         thread_manager: &ThreadManager<UserEvent>,
         mut device_queue: VulkanQueue,
         device: &Arc<GraphicsDevice>,
+        destination_queue_family: u32,
     ) -> Result<GpuTransferQueue> {
         let (transfer_queue, render_transfer_queue) =
-            GpuTransferQueue::new(&mut device_queue, device)?;
+            GpuTransferQueue::new(&mut device_queue, device, Some(destination_queue_family))?;
 
         let logger = logger!("gpu-transfer");
         thread_manager.spawn(
@@ -32,11 +33,20 @@ impl GpuTransferQueue {
     pub(in crate::render) fn new(
         device_queue: &mut VulkanQueue,
         device: &Arc<GraphicsDevice>,
+        destination_queue_family: Option<u32>,
     ) -> Result<(GpuTransferQueue, RenderGpuTransferQueue)> {
         let (queue, receiver) = channel();
 
-        let transfer_queue = GpuTransferQueue { queue };
-        let render_transfer_queue = RenderGpuTransferQueue::new(device_queue, device, receiver)?;
+        let transfer_queue = GpuTransferQueue {
+            queue,
+            src_queue_family_index: match destination_queue_family {
+                Some(_) => device_queue.queue_family(),
+                None => VK_QUEUE_FAMILY_IGNORED,
+            },
+            dst_queue_family_index: destination_queue_family.unwrap_or(VK_QUEUE_FAMILY_IGNORED),
+        };
+        let render_transfer_queue =
+            RenderGpuTransferQueue::new(device_queue, device, receiver, destination_queue_family)?;
 
         Ok((transfer_queue, render_transfer_queue))
     }

@@ -96,13 +96,18 @@ impl GraphicsDevice {
                     })?;
 
                 (
-                    GpuTransferQueue::new_dedicated(thread_manager, queue, &device)?,
+                    GpuTransferQueue::new_dedicated(
+                        thread_manager,
+                        queue,
+                        &device,
+                        render_queue.queue_family(),
+                    )?,
                     None,
                 )
             }
             None => {
                 let (transfer_queue, gpu_transfer_queue) =
-                    GpuTransferQueue::new(&mut render_queue, &device)?;
+                    GpuTransferQueue::new(&mut render_queue, &device, None)?;
                 (transfer_queue, Some(gpu_transfer_queue))
             }
         };
