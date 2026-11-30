@@ -37,6 +37,9 @@ impl GpuTransferQueue {
     ) -> Result<(GpuTransferQueue, RenderGpuTransferQueue)> {
         let (queue, receiver) = channel();
 
+        let render_transfer_queue =
+            RenderGpuTransferQueue::new(device_queue, device, receiver, destination_queue_family)?;
+
         let transfer_queue = GpuTransferQueue {
             queue,
             src_queue_family_index: match destination_queue_family {
@@ -44,9 +47,8 @@ impl GpuTransferQueue {
                 None => VK_QUEUE_FAMILY_IGNORED,
             },
             dst_queue_family_index: destination_queue_family.unwrap_or(VK_QUEUE_FAMILY_IGNORED),
+            texture_semaphore: render_transfer_queue.texture_semaphore().cloned(),
         };
-        let render_transfer_queue =
-            RenderGpuTransferQueue::new(device_queue, device, receiver, destination_queue_family)?;
 
         Ok((transfer_queue, render_transfer_queue))
     }

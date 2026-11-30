@@ -13,7 +13,7 @@ impl LoadingTexture {
 
     /// Create a new [`LoadingTexture`] in the transferring state
     pub(in crate::render) fn new_transfer(
-        receiver: SingleValueReceiver<Texture>,
+        receiver: SingleValueReceiver<(Texture, Option<u64>)>,
     ) -> LoadingTexture {
         LoadingTexture {
             inner: LoadingTextureState::Transferring(receiver),

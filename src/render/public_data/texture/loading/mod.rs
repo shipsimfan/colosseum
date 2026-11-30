@@ -23,7 +23,7 @@ enum LoadingTextureState {
     },
 
     /// The texture is being transferred to the GPU
-    Transferring(SingleValueReceiver<Texture>),
+    Transferring(SingleValueReceiver<(Texture, Option<u64>)>),
 
     /// Error
     Error(Error),

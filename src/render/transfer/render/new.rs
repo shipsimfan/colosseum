@@ -7,6 +7,7 @@ use crate::{
 };
 use alexandria::gpu::{
     VK_QUEUE_FAMILY_IGNORED, VulkanCommandBufferLevel, VulkanCommandPoolCreateFlag, VulkanQueue,
+    VulkanSemaphoreType,
 };
 use colosseum_core::new_error;
 #[cfg(debug_assertions)]
@@ -78,6 +79,35 @@ impl RenderGpuTransferQueue {
             device,
         )?;
 
+        // Create texture transfer timeline semaphore
+        let texture_semaphore = destination_queue_family
+            .map(|_| {
+                let mut semaphore = device
+                    .create_semaphore(VulkanSemaphoreType::Timeline(0))
+                    .map_err(|error| {
+                        new_error!(
+                            "unable to create texture transfer timeline semaphore - {}",
+                            error
+                        )
+                    })?;
+
+                #[cfg(debug_assertions)]
+                device
+                    .set_object_name(
+                        &mut semaphore,
+                        &CString::new(format!("Texture Transfer Timeline Semaphore")).unwrap(),
+                    )
+                    .map_err(|error| {
+                        new_error!(
+                            "unable to set object name for texture transfer timeline semaphore - {}",
+                            error
+                        )
+                    })?;
+
+                Ok((Arc::new(semaphore), 0))
+            })
+            .transpose()?;
+
         Ok(RenderGpuTransferQueue {
             receiver,
             command_pool,
@@ -89,6 +119,7 @@ impl RenderGpuTransferQueue {
                 None => VK_QUEUE_FAMILY_IGNORED,
             },
             destination_queue_family: destination_queue_family.unwrap_or(VK_QUEUE_FAMILY_IGNORED),
+            texture_semaphore,
         })
     }
 }

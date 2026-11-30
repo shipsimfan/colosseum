@@ -22,6 +22,6 @@ pub(in crate::render::transfer) enum GpuTransferCommand {
         texture: Texture,
 
         /// The sender for the completion state
-        sender: SingleValueSender<Texture>,
+        sender: SingleValueSender<(Texture, Option<u64>)>,
     },
 }

@@ -5,7 +5,7 @@ use crate::{
 
 impl LoadingTexture {
     /// Take the result of the texture transfer
-    pub(in crate::render::public_data) fn take(self) -> Result<Texture> {
+    pub(in crate::render::public_data) fn take(self) -> Result<(Texture, Option<u64>)> {
         match self.inner {
             LoadingTextureState::Transferring(receiver) => Ok(receiver.take()),
             LoadingTextureState::ReadingFile { .. } => {

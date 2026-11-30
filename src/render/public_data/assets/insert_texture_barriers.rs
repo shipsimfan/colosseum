@@ -1,7 +1,7 @@
 use crate::render::Assets;
 use alexandria::gpu::{
     VulkanAccessFlag, VulkanCommandBuffer, VulkanImageAspectFlag, VulkanImageLayout,
-    VulkanImageMemoryBarrier, VulkanPipelineStageFlag,
+    VulkanImageMemoryBarrier, VulkanPipelineStageFlag, VulkanSemaphore,
 };
 
 impl Assets {
@@ -9,8 +9,15 @@ impl Assets {
     pub(in crate::render) fn insert_texture_barriers(
         &mut self,
         cmd_buffer: &mut VulkanCommandBuffer,
-    ) {
-        for texture in self.transferred_textures.drain(..) {
+    ) -> Option<(&VulkanSemaphore, u64)> {
+        if self.gpu_transfer_queue.texture_semaphore().is_none()
+            || self.transferred_textures.is_empty()
+        {
+            return None;
+        }
+
+        let mut max_value = 0;
+        for (texture, semaphore_value) in self.transferred_textures.drain(..) {
             cmd_buffer.cmd_pipeline_barrier2(
                 0,
                 &[],
@@ -32,6 +39,13 @@ impl Assets {
                     1,
                 )],
             );
+
+            max_value = max_value.max(semaphore_value);
         }
+
+        Some((
+            self.gpu_transfer_queue.texture_semaphore().unwrap(),
+            max_value,
+        ))
     }
 }

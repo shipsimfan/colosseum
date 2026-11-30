@@ -1,10 +1,11 @@
 use crate::render::transfer::{GpuTransferCommand, StagingBuffer};
 use alexandria::{
     Id,
-    gpu::{VulkanCommandBuffer, VulkanCommandPool, VulkanFence},
+    gpu::{VulkanCommandBuffer, VulkanCommandPool, VulkanFence, VulkanSemaphore},
 };
-use std::sync::mpsc::Receiver;
+use std::sync::{Arc, mpsc::Receiver};
 
+mod get;
 mod handle_command;
 mod new;
 mod system;
@@ -31,4 +32,7 @@ pub(in crate::render) struct RenderGpuTransferQueue {
 
     /// The destination queue family for image transfer operations
     destination_queue_family: u32,
+
+    /// The timeline semaphore and its current value for synchronizing texture transfers
+    texture_semaphore: Option<(Arc<VulkanSemaphore>, u64)>,
 }

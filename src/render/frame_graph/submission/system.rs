@@ -58,7 +58,7 @@ impl System for FrameGraphSubmissionSystem {
             .map_err(|error| new_error!("unable to begin render command buffer - {}", error))?;
 
         // Insert pipeline barriers for transferred textures
-        assets.insert_texture_barriers(primary_command_buffer);
+        let texture_semaphore = assets.insert_texture_barriers(primary_command_buffer);
 
         // Submit each node
         let mut barriers = self.barriers.as_slice();

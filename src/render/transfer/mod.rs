@@ -1,6 +1,7 @@
+use alexandria::gpu::VulkanSemaphore;
 use commands::*;
 use staging_buffer::*;
-use std::sync::mpsc::Sender;
+use std::sync::{Arc, mpsc::Sender};
 
 mod commands;
 mod render;
@@ -23,4 +24,7 @@ pub(crate) struct GpuTransferQueue {
 
     /// The destination queue family index for transferred textures
     dst_queue_family_index: u32,
+
+    /// The timeline semaphore for texture transfers
+    texture_semaphore: Option<Arc<VulkanSemaphore>>,
 }

@@ -45,5 +45,5 @@ pub struct Assets {
     textures: SlotMap<Texture>,
 
     /// The set of textures that need acquire pipeline barriers
-    transferred_textures: Vec<Id<Texture>>,
+    transferred_textures: Vec<(Id<Texture>, u64)>,
 }
