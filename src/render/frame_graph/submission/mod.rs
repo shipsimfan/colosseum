@@ -30,7 +30,22 @@ pub(in crate::render::frame_graph) struct FrameGraphSubmissionSystem {
     resources: usize,
 
     /// The index of the asset manager
-    assets_index: usize,
+    assets: usize,
+
+    /// The index of the render queue
+    render_queue: usize,
+
+    /// The index of the copy complete semaphore
+    copy_complete_semaphore: usize,
+
+    /// The index of the acquire image semaphore
+    acquire_image_semaphore: usize,
+
+    /// The index of the render complete semaphore
+    render_complete_semaphore: usize,
+
+    /// The index of the draw fence
+    draw_fence: usize,
 
     /// The access used by this system
     access: WorldAccess,

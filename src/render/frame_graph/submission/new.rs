@@ -15,7 +15,12 @@ impl FrameGraphSubmissionSystem {
             primary_command_buffer: 0,
             frame_index: 0,
             resources: 0,
-            assets_index: 0,
+            assets: 0,
+            render_queue: 0,
+            copy_complete_semaphore: 0,
+            acquire_image_semaphore: 0,
+            render_complete_semaphore: 0,
+            draw_fence: 0,
             access: WorldAccess::Exclusive,
         }
     }

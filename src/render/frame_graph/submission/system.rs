@@ -1,9 +1,14 @@
 use crate::{
     Result,
     render::{
-        Assets, FrameIndex, RenderCommandBuffer,
+        AcquireImageSemaphore, Assets, CopyCompleteSemaphore, DrawFence, FrameIndex,
+        RenderCommandBuffer, RenderCompleteSemaphore, RenderQueue,
         frame_graph::{FrameGraphResources, FrameGraphSubmissionSystem},
     },
+};
+use alexandria::gpu::{
+    VulkanCommandBufferSubmitInfo, VulkanPipelineStageFlag, VulkanSemaphoreSubmitInfo,
+    VulkanSubmitInfo,
 };
 use colosseum_core::new_error;
 use colosseum_ecs::{IntoSystem, System, UnsafeWorldCell, World, WorldAccess};
@@ -15,7 +20,15 @@ impl System for FrameGraphSubmissionSystem {
             world.get_or_reserve_permanent_resource_index::<RenderCommandBuffer>();
         self.frame_index = world.get_or_reserve_permanent_resource_index::<FrameIndex>();
         self.resources = world.get_or_reserve_permanent_resource_index::<FrameGraphResources>();
-        self.assets_index = world.get_or_reserve_permanent_resource_index::<Assets>();
+        self.assets = world.get_or_reserve_permanent_resource_index::<Assets>();
+        self.render_queue = world.get_or_reserve_permanent_resource_index::<RenderQueue>();
+        self.copy_complete_semaphore =
+            world.get_or_reserve_permanent_resource_index::<CopyCompleteSemaphore>();
+        self.acquire_image_semaphore =
+            world.get_or_reserve_permanent_resource_index::<AcquireImageSemaphore>();
+        self.render_complete_semaphore =
+            world.get_or_reserve_permanent_resource_index::<RenderCompleteSemaphore>();
+        self.draw_fence = world.get_or_reserve_permanent_resource_index::<DrawFence>();
 
         for node in &mut self.nodes {
             node.initialize(world);
@@ -29,6 +42,7 @@ impl System for FrameGraphSubmissionSystem {
     fn register_archetype(&mut self, _: usize, _: &[TypeId]) {}
 
     fn run(&mut self, world: UnsafeWorldCell) -> Result<()> {
+        // Get resources from the world
         let frame_index = unsafe {
             world
                 .get()
@@ -49,7 +63,32 @@ impl System for FrameGraphSubmissionSystem {
         let mut assets = unsafe {
             world
                 .get_mut()
-                .get_resource_at_index_mut::<Assets>(self.assets_index)
+                .get_resource_at_index_mut::<Assets>(self.assets)
+        };
+        let mut render_queue = unsafe {
+            world
+                .get_mut()
+                .get_resource_at_index_mut::<RenderQueue>(self.render_queue)
+        };
+        let copy_complete_semaphore = unsafe {
+            world
+                .get()
+                .get_resource_at_index::<CopyCompleteSemaphore>(self.copy_complete_semaphore)
+        };
+        let acquire_image_semaphore = unsafe {
+            world
+                .get()
+                .get_resource_at_index::<AcquireImageSemaphore>(self.acquire_image_semaphore)
+        };
+        let render_complete_semaphore = unsafe {
+            world
+                .get()
+                .get_resource_at_index::<RenderCompleteSemaphore>(self.render_complete_semaphore)
+        };
+        let mut draw_fence = unsafe {
+            world
+                .get_mut()
+                .get_resource_at_index_mut::<DrawFence>(self.draw_fence)
         };
 
         // Begin the command buffer
@@ -89,10 +128,73 @@ impl System for FrameGraphSubmissionSystem {
             );
         }
 
-        // End and submit the command buffer
+        // End the command buffer
         primary_command_buffer
             .end()
             .map_err(|error| new_error!("unable to end render command buffer - {}", error))?;
+
+        // Submit the command buffer
+        let (copy_complete_semaphore, copy_timeline_value) = &copy_complete_semaphore[&frame_index];
+
+        let acquire_image_semaphore = VulkanSemaphoreSubmitInfo::new(
+            &acquire_image_semaphore[&frame_index],
+            0,
+            VulkanPipelineStageFlag::ColorAttachmentOutput,
+            0,
+            None,
+        );
+
+        let copy_complete_semaphore = VulkanSemaphoreSubmitInfo::new(
+            copy_complete_semaphore,
+            *copy_timeline_value,
+            VulkanPipelineStageFlag::VertexShader,
+            0,
+            None,
+        );
+
+        let wait_semaphores = match texture_semaphore {
+            Some((texture_semaphore, texture_value)) => WaitSemaphores::WithTexture([
+                acquire_image_semaphore,
+                copy_complete_semaphore,
+                VulkanSemaphoreSubmitInfo::new(
+                    texture_semaphore,
+                    texture_value,
+                    VulkanPipelineStageFlag::FragmentShader,
+                    0,
+                    None,
+                ),
+            ]),
+            None => WaitSemaphores::NoTexture([acquire_image_semaphore, copy_complete_semaphore]),
+        };
+
+        render_queue
+            .submit(
+                &[VulkanSubmitInfo::new(
+                    0,
+                    match &wait_semaphores {
+                        WaitSemaphores::NoTexture(semaphores) => semaphores,
+                        WaitSemaphores::WithTexture(semaphores) => semaphores,
+                    },
+                    &[VulkanCommandBufferSubmitInfo::new(
+                        primary_command_buffer,
+                        0,
+                    )],
+                    &[VulkanSemaphoreSubmitInfo::new(
+                        &render_complete_semaphore[&frame_index],
+                        0,
+                        VulkanPipelineStageFlag::ColorAttachmentOutput,
+                        0,
+                        None,
+                    )],
+                )],
+                Some(&mut draw_fence.get_mut(&frame_index)),
+            )
+            .map_err(|error| {
+                new_error!(
+                    "unable to submit render command buffer to queue - {}",
+                    error
+                )
+            })?;
 
         Ok(())
     }
@@ -104,4 +206,9 @@ impl IntoSystem<()> for FrameGraphSubmissionSystem {
     fn into_system(self) -> Self::System {
         self
     }
+}
+
+enum WaitSemaphores<'a> {
+    NoTexture([VulkanSemaphoreSubmitInfo<'a>; 2]),
+    WithTexture([VulkanSemaphoreSubmitInfo<'a>; 3]),
 }

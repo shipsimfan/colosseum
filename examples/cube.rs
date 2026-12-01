@@ -188,7 +188,7 @@ fn init_main_scene(
 
     // Create a point light
     world.spawn((colosseum::render::PointLight::new(
-        (1.0, 1.0, 1.0),
+        (1.0, 0.3, 0.3),
         1.0,
         (-1.2, -1.2, 4.2),
         5.0,
@@ -197,7 +197,7 @@ fn init_main_scene(
     // Create a spot light
     world.spawn((
         colosseum::render::SpotLight::new(
-            (1.0, 0.95, 0.85),
+            (0.2, 0.4, 1.0),
             1.0,
             (0.0, 0.0, 0.0),
             10.0,
