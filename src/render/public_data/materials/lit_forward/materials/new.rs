@@ -2,8 +2,10 @@ use crate::{
     Result,
     render::{
         CameraDsl, DescriptorSetLayouts, GraphicsDevice, LightsDsl, LitForwardMaterial,
-        LitForwardShader, RenderableDsl,
-        public_data::materials::{LitForwardMaterialPushConstants, LitForwardMaterials},
+        LitForwardShader, LitMaterialDsl, RenderableDsl,
+        public_data::materials::{
+            DescriptorSetAllocator, LitForwardMaterialPushConstants, LitForwardMaterials,
+        },
     },
 };
 use alexandria::{
@@ -67,8 +69,13 @@ impl LitForwardMaterials {
             default_shader.clone(),
         ));
 
+        // Create the descriptor set allocator for materials
+        let descriptor_sets =
+            DescriptorSetAllocator::new::<LitMaterialDsl>("Lit Forward Materials", device)?;
+
         Ok(LitForwardMaterials {
             materials,
+            descriptor_sets,
             default_material,
             default_shader,
             pipeline_layout,

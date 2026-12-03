@@ -2,7 +2,8 @@ use crate::{
     Result,
     render::{
         CameraDsl, DescriptorSetLayouts, DirectionalLightDsl, GraphicsDevice, LightsDsl,
-        PointLightDsl, PostProcessDsl, RenderableDsl, SpotLightDsl,
+        LitMaterialDsl, PointLightDsl, PostProcessDsl, RenderableDsl, SpotLightDsl,
+        UnlitMaterialDsl,
     },
 };
 
@@ -20,6 +21,9 @@ impl DescriptorSetLayouts {
         DirectionalLightDsl::new(&mut layouts, device)?;
         PointLightDsl::new(&mut layouts, device)?;
         SpotLightDsl::new(&mut layouts, device)?;
+
+        UnlitMaterialDsl::new(&mut layouts, device)?;
+        LitMaterialDsl::new(&mut layouts, device)?;
 
         Ok(layouts)
     }

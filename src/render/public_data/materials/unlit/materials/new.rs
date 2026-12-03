@@ -1,8 +1,11 @@
 use crate::{
     Result,
     render::{
-        CameraDsl, DescriptorSetLayouts, GraphicsDevice, RenderableDsl, UnlitMaterial, UnlitShader,
-        public_data::materials::{UnlitMaterialPushConstants, UnlitMaterials},
+        CameraDsl, DescriptorSetLayouts, GraphicsDevice, RenderableDsl, UnlitMaterial,
+        UnlitMaterialDsl, UnlitShader,
+        public_data::materials::{
+            DescriptorSetAllocator, UnlitMaterialPushConstants, UnlitMaterials,
+        },
     },
 };
 use alexandria::{
@@ -56,8 +59,13 @@ impl UnlitMaterials {
         let default_material =
             materials.insert(UnlitMaterial::new(Color4f::WHITE, default_shader.clone()));
 
+        // Create the descriptor set allocator for materials
+        let descriptor_sets =
+            DescriptorSetAllocator::new::<UnlitMaterialDsl>("Unlit Materials", device)?;
+
         Ok(UnlitMaterials {
             materials,
+            descriptor_sets,
             default_material,
             default_shader,
             pipeline_layout,

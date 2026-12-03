@@ -1,6 +1,8 @@
 use crate::render::GraphicsDevice;
+use descriptor_set_allocator::*;
 use std::sync::Arc;
 
+mod descriptor_set_allocator;
 mod id;
 mod lit_forward;
 mod unlit;

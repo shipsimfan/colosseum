@@ -1,4 +1,4 @@
-use crate::render::{UnlitMaterial, UnlitShader};
+use crate::render::{UnlitMaterial, UnlitShader, public_data::materials::DescriptorSetAllocator};
 use alexandria::{Id, SlotMap, gpu::VulkanPipelineLayout};
 use std::sync::Arc;
 
@@ -11,6 +11,9 @@ mod remove;
 pub(in crate::render::public_data::materials) struct UnlitMaterials {
     /// The set of unlit materials that have been loaded
     materials: SlotMap<UnlitMaterial>,
+
+    /// The descriptor set allocator for materials
+    descriptor_sets: DescriptorSetAllocator,
 
     /// The ID of the default unlit material
     default_material: Id<UnlitMaterial>,

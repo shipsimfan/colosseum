@@ -1,4 +1,6 @@
-use crate::render::{LitForwardMaterial, LitForwardShader};
+use crate::render::{
+    LitForwardMaterial, LitForwardShader, public_data::materials::DescriptorSetAllocator,
+};
 use alexandria::{Id, SlotMap, gpu::VulkanPipelineLayout};
 use std::sync::Arc;
 
@@ -11,6 +13,9 @@ mod remove;
 pub(in crate::render::public_data::materials) struct LitForwardMaterials {
     /// The set of lit forward materials that have been loaded
     materials: SlotMap<LitForwardMaterial>,
+
+    /// The descriptor set allocator for materials
+    descriptor_sets: DescriptorSetAllocator,
 
     /// The ID of the default lit forward material
     default_material: Id<LitForwardMaterial>,
