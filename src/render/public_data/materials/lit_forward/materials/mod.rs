@@ -17,12 +17,12 @@ pub(in crate::render::public_data::materials) struct LitForwardMaterials {
     /// The descriptor set allocator for materials
     descriptor_sets: DescriptorSetAllocator,
 
+    /// The pipeline layout for lit materials in the forward render pass
+    pipeline_layout: VulkanPipelineLayout,
+
     /// The ID of the default lit forward material
     default_material: Id<LitForwardMaterial>,
 
     /// The default lit forward shader for lit forward materials
     default_shader: Arc<LitForwardShader>,
-
-    /// The pipeline layout for lit materials in the forward render pass
-    pipeline_layout: VulkanPipelineLayout,
 }

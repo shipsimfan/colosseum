@@ -36,7 +36,7 @@ impl ProceduralSkyNode {
 
         let pipeline = Pipeline::<ProceduralSkyNode>::new(
             "Procedural Sky Pipeline",
-            &[descriptor_set_layout],
+            &[descriptor_set_layout.handle()],
             &[VulkanPushConstantRange::new(
                 VulkanShaderStageFlag::Fragment,
                 0,

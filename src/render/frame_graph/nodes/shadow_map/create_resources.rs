@@ -29,7 +29,9 @@ impl<L: ShadowMapLight> ShadowMapNode<L> {
 
         world.insert_permanent_resource(Pipeline::<L>::new(
             &format!("{} Pipeline", L::NAME),
-            &[descriptor_set_layous.get::<L::DescriptorSetLayout>()],
+            &[descriptor_set_layous
+                .get::<L::DescriptorSetLayout>()
+                .handle()],
             &[VulkanPushConstantRange::new(
                 VulkanShaderStageFlag::Vertex | VulkanShaderStageFlag::Fragment,
                 0,

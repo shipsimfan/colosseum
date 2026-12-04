@@ -149,7 +149,8 @@ fn init_main_scene(
 
     // Get materials
     let mut materials = world.get_resource_mut::<colosseum::render::Materials>();
-    let cube_material = materials.create_lit_forward((1.0, 1.0, 1.0), 1.0, 256.0, None);
+    let cube_material =
+        materials.create_lit_forward("Cube Material", (1.0, 1.0, 1.0), 1.0, 256.0, None)?;
     let sphere_material = materials.default_lit_forward();
 
     // Get the sphere mesh

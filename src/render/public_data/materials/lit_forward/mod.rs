@@ -1,4 +1,7 @@
-use alexandria::math::{Color3f, Color4f, Linear};
+use alexandria::{
+    gpu::VulkanDescriptorSet,
+    math::{Color3f, Color4f, Linear},
+};
 use std::sync::Arc;
 
 mod materials;
@@ -7,6 +10,7 @@ mod shader;
 mod bind;
 mod new;
 mod set;
+mod unwrap;
 
 pub use shader::*;
 
@@ -25,6 +29,12 @@ pub struct LitForwardMaterial {
 
     /// The shader used by the material
     pub shader: Arc<LitForwardShader>,
+
+    /// The descriptor set associated with this material
+    descriptor_set: VulkanDescriptorSet,
+
+    /// The index of the descriptor pool this material's descriptor set belongs to
+    descriptor_pool_index: usize,
 }
 
 /// The push constants provided for lit materials

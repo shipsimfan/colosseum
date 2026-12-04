@@ -29,7 +29,7 @@ impl FxaaNode {
             std::mem::size_of::<Vector2f>(),
             None,
             &[SDR_FORMAT],
-            &[descriptor_set_layout],
+            &[descriptor_set_layout.handle()],
             &device,
         )?;
 

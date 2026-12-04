@@ -5,12 +5,14 @@ use crate::{
 use colosseum_core::new_error;
 #[cfg(debug_assertions)]
 use std::ffi::CString;
+use std::sync::Arc;
 
 impl DescriptorSetLayouts {
     /// Create a new descriptor set layout
-    pub fn create<T: DescriptorSetLayoutInfo>(
+    pub(in crate::render::fixed_data::descriptor_set_layouts) fn create<
+        T: DescriptorSetLayoutInfo,
+    >(
         &mut self,
-        name: &'static str,
         device: &GraphicsDevice,
     ) -> Result<()> {
         let mut bindings = Vec::with_capacity(T::BINDINGS.len());
@@ -21,24 +23,24 @@ impl DescriptorSetLayouts {
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
         let mut handle = device
             .create_descriptor_set_layout(0, &bindings)
-            .map_err(|error| new_error!("unable to create \"{}\" - {}", name, error))?;
+            .map_err(|error| new_error!("unable to create \"{}\" - {}", T::NAME, error))?;
 
         #[cfg(debug_assertions)]
         device
             .set_object_name(
                 &mut handle,
-                &CString::new(format!("{} Descriptor Set Layout", name)).unwrap(),
+                &CString::new(format!("{} Descriptor Set Layout", T::NAME)).unwrap(),
             )
             .map_err(|error| {
                 new_error!(
                     "unable to set descriptor set layout name for \"{}\" - {}",
-                    name,
+                    T::NAME,
                     error
                 )
             })?;
 
         self.layouts
-            .push(DescriptorSetLayout::new::<T>(name, handle));
+            .push(Arc::new(DescriptorSetLayout::new::<T>(handle)));
         Ok(())
     }
 }

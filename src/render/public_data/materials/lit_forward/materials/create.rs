@@ -5,13 +5,32 @@ use crate::{
         public_data::materials::LitForwardMaterials,
     },
 };
-use alexandria::Id;
+use alexandria::{
+    Id,
+    math::{Color3f, Linear},
+};
 use std::sync::Arc;
 
 impl LitForwardMaterials {
-    /// Insert a new lit forward material
-    pub fn insert(&mut self, material: LitForwardMaterial) -> Id<LitForwardMaterial> {
-        self.materials.insert(material)
+    /// Create a new lit forward material
+    pub fn create(
+        &mut self,
+        name: &str,
+        color: Color3f<Linear>,
+        specular_strength: f32,
+        shininess: f32,
+        shader: Arc<LitForwardShader>,
+        device: &GraphicsDevice,
+    ) -> Result<Id<LitForwardMaterial>> {
+        Ok(self.materials.insert(LitForwardMaterial::new(
+            name,
+            color,
+            specular_strength,
+            shininess,
+            shader,
+            &mut self.descriptor_sets,
+            device,
+        )?))
     }
 
     /// Create a new lit forward shader

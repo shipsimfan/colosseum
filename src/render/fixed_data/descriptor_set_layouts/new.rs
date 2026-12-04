@@ -1,10 +1,6 @@
 use crate::{
     Result,
-    render::{
-        CameraDsl, DescriptorSetLayouts, DirectionalLightDsl, GraphicsDevice, LightsDsl,
-        LitMaterialDsl, PointLightDsl, PostProcessDsl, RenderableDsl, SpotLightDsl,
-        UnlitMaterialDsl,
-    },
+    render::{DescriptorSetLayouts, GraphicsDevice, fixed_data::descriptor_set_layouts::layouts},
 };
 
 impl DescriptorSetLayouts {
@@ -14,16 +10,7 @@ impl DescriptorSetLayouts {
             layouts: Vec::new(),
         };
 
-        PostProcessDsl::new(&mut layouts, device)?;
-        CameraDsl::new(&mut layouts, device)?;
-        RenderableDsl::new(&mut layouts, device)?;
-        LightsDsl::new(&mut layouts, device)?;
-        DirectionalLightDsl::new(&mut layouts, device)?;
-        PointLightDsl::new(&mut layouts, device)?;
-        SpotLightDsl::new(&mut layouts, device)?;
-
-        UnlitMaterialDsl::new(&mut layouts, device)?;
-        LitMaterialDsl::new(&mut layouts, device)?;
+        layouts::create_all(&mut layouts, device)?;
 
         Ok(layouts)
     }

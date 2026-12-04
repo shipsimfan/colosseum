@@ -5,11 +5,10 @@ use std::any::TypeId;
 impl DescriptorSetLayout {
     /// Create a new [`DescriptorSetLayout`]
     pub fn new<T: DescriptorSetLayoutInfo>(
-        name: &'static str,
         handle: VulkanDescriptorSetLayout,
     ) -> DescriptorSetLayout {
         DescriptorSetLayout {
-            name,
+            name: T::NAME,
             r#type: TypeId::of::<T>(),
             handle,
             bindings: T::BINDINGS,

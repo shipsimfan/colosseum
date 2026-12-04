@@ -1,5 +1,7 @@
 use alexandria::gpu::VulkanDescriptorPool;
 
+mod allocate;
+mod free;
 mod new;
 
 /// A fixed sized pool of descriptor sets

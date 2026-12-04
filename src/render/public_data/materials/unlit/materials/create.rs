@@ -5,13 +5,28 @@ use crate::{
         public_data::materials::UnlitMaterials,
     },
 };
-use alexandria::Id;
+use alexandria::{
+    Id,
+    math::{Color3f, Linear},
+};
 use std::sync::Arc;
 
 impl UnlitMaterials {
-    /// Insert a new unlit material
-    pub fn insert(&mut self, material: UnlitMaterial) -> Id<UnlitMaterial> {
-        self.materials.insert(material)
+    /// Create a new unlit material
+    pub fn create(
+        &mut self,
+        name: &str,
+        color: Color3f<Linear>,
+        shader: Arc<UnlitShader>,
+        device: &GraphicsDevice,
+    ) -> Result<Id<UnlitMaterial>> {
+        Ok(self.materials.insert(UnlitMaterial::new(
+            name,
+            color,
+            shader,
+            &mut self.descriptor_sets,
+            device,
+        )?))
     }
 
     /// Create a new unlit shader

@@ -163,7 +163,7 @@ fn allocate_descriptor_set(
 
     #[allow(unused_mut)]
     let mut descriptor_set = descriptor_pool
-        .allocate_descriptor_set(descriptor_set_layouts.get_by_id(layout))
+        .allocate_descriptor_set(descriptor_set_layouts.get_by_id(layout).handle())
         .map_err(|error| new_error!("unable to allocate \"{}\" - {}", name, error))?;
 
     #[cfg(debug_assertions)]

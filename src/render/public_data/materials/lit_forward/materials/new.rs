@@ -11,7 +11,7 @@ use crate::{
 use alexandria::{
     SlotMap,
     gpu::{VulkanPushConstantRange, VulkanShaderStageFlag, compile_shader},
-    math::Color4f,
+    math::Color3f,
 };
 use colosseum_core::new_error;
 
@@ -33,9 +33,9 @@ impl LitForwardMaterials {
             .create_pipeline_layout(
                 0,
                 &[
-                    descriptor_set_layouts.get::<CameraDsl>(),
-                    descriptor_set_layouts.get::<RenderableDsl>(),
-                    descriptor_set_layouts.get::<LightsDsl>(),
+                    descriptor_set_layouts.get::<CameraDsl>().handle(),
+                    descriptor_set_layouts.get::<RenderableDsl>().handle(),
+                    descriptor_set_layouts.get::<LightsDsl>().handle(),
                 ],
                 &[VulkanPushConstantRange::new(
                     VulkanShaderStageFlag::Vertex | VulkanShaderStageFlag::Fragment,
@@ -57,28 +57,34 @@ impl LitForwardMaterials {
                 )
             })?;
 
+        // Create the descriptor set allocator for materials
+        let mut descriptor_sets = DescriptorSetAllocator::new::<LitMaterialDsl>(
+            "Lit Forward Materials",
+            descriptor_set_layouts,
+            device,
+        )?;
+
         // Create the default lit forward shader
         let default_shader = LitForwardShader::new(&DEFAULT_SHADER, &pipeline_layout, device)?;
 
         // Create the default lit forward material
         let mut materials = SlotMap::new();
         let default_material = materials.insert(LitForwardMaterial::new(
-            Color4f::WHITE,
+            "Default Lit Forward Material",
+            Color3f::WHITE,
             0.5,
             32.0,
             default_shader.clone(),
-        ));
-
-        // Create the descriptor set allocator for materials
-        let descriptor_sets =
-            DescriptorSetAllocator::new::<LitMaterialDsl>("Lit Forward Materials", device)?;
+            &mut descriptor_sets,
+            device,
+        )?);
 
         Ok(LitForwardMaterials {
             materials,
             descriptor_sets,
+            pipeline_layout,
             default_material,
             default_shader,
-            pipeline_layout,
         })
     }
 }

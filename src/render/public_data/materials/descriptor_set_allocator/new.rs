@@ -1,7 +1,7 @@
 use crate::{
     Result,
     render::{
-        DescriptorSetLayoutInfo, GraphicsDevice,
+        DescriptorSetLayoutInfo, DescriptorSetLayouts, GraphicsDevice,
         public_data::materials::{
             DescriptorSetAllocator, descriptor_set_allocator::DescriptorSetPool,
         },
@@ -15,13 +15,14 @@ impl DescriptorSetAllocator {
     /// Create a new [`DescriptorSetAllocator`]
     pub fn new<L: DescriptorSetLayoutInfo>(
         name: &'static str,
+        descriptor_set_layouts: &DescriptorSetLayouts,
         device: &GraphicsDevice,
     ) -> Result<DescriptorSetAllocator> {
         let mut pool_sizes = Vec::with_capacity(L::BINDINGS.len());
-        for (i, binding) in L::BINDINGS.iter().enumerate() {
+        for binding in L::BINDINGS {
             pool_sizes.push(VulkanDescriptorPoolSize::new(
                 binding.r#type(),
-                binding.count(),
+                binding.count() * SETS_PER_POOL,
             ));
         }
 
@@ -33,9 +34,12 @@ impl DescriptorSetAllocator {
             device,
         )?];
 
+        let layout = descriptor_set_layouts.get::<L>().clone();
+
         Ok(DescriptorSetAllocator {
             name,
             sets_per_pool: SETS_PER_POOL,
+            layout,
             pool_sizes,
             pools,
         })

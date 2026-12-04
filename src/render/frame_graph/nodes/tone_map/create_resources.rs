@@ -30,7 +30,7 @@ impl<Game: crate::Game> ToneMapNode<Game> {
             std::mem::size_of::<PushConstants>(),
             None,
             &[SDR_FORMAT],
-            &[descriptor_set_layout],
+            &[descriptor_set_layout.handle()],
             &device,
         )?;
 

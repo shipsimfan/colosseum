@@ -1,10 +1,15 @@
 use crate::render::{
     DescriptorSetBinding, DescriptorSetLayoutInfo, GpuDirectionalLight, GpuDirectionalLightMatrix,
-    GpuPointLight, GpuPointLightMatrix, GpuSpotLight, GpuSpotLightMatrix, LightMetadata, LightsDsl,
+    GpuPointLight, GpuPointLightMatrix, GpuSpotLight, GpuSpotLightMatrix, LightMetadata,
 };
 use alexandria::gpu::{VulkanDescriptorType, VulkanShaderStageFlag};
 
+/// A marker for the all lights descriptor set layout
+pub(in crate::render) struct LightsDsl;
+
 impl DescriptorSetLayoutInfo for LightsDsl {
+    const NAME: &'static str = "All Lights";
+
     const BINDINGS: &[DescriptorSetBinding] = &[
         DescriptorSetBinding::new_for::<LightMetadata, _>(
             VulkanDescriptorType::UniformBuffer,

@@ -11,7 +11,7 @@ use crate::{
 use alexandria::{
     SlotMap,
     gpu::{VulkanPushConstantRange, VulkanShaderStageFlag, compile_shader},
-    math::Color4f,
+    math::Color3f,
 };
 use colosseum_core::new_error;
 
@@ -33,8 +33,8 @@ impl UnlitMaterials {
             .create_pipeline_layout(
                 0,
                 &[
-                    descriptor_set_layouts.get::<CameraDsl>(),
-                    descriptor_set_layouts.get::<RenderableDsl>(),
+                    descriptor_set_layouts.get::<CameraDsl>().handle(),
+                    descriptor_set_layouts.get::<RenderableDsl>().handle(),
                 ],
                 &[VulkanPushConstantRange::new(
                     VulkanShaderStageFlag::Vertex | VulkanShaderStageFlag::Fragment,
@@ -51,17 +51,25 @@ impl UnlitMaterials {
                 new_error!("unable to set name for unlit pipeline layout - {}", error)
             })?;
 
+        // Create the descriptor set allocator for materials
+        let mut descriptor_sets = DescriptorSetAllocator::new::<UnlitMaterialDsl>(
+            "Unlit Materials",
+            descriptor_set_layouts,
+            device,
+        )?;
+
         // Create the default unlit shader
         let default_shader = UnlitShader::new(&DEFAULT_SHADER, &pipeline_layout, device)?;
 
         // Create the default unlit material
         let mut materials = SlotMap::new();
-        let default_material =
-            materials.insert(UnlitMaterial::new(Color4f::WHITE, default_shader.clone()));
-
-        // Create the descriptor set allocator for materials
-        let descriptor_sets =
-            DescriptorSetAllocator::new::<UnlitMaterialDsl>("Unlit Materials", device)?;
+        let default_material = materials.insert(UnlitMaterial::new(
+            "Default Unlit Material",
+            Color3f::WHITE,
+            default_shader.clone(),
+            &mut descriptor_sets,
+            device,
+        )?);
 
         Ok(UnlitMaterials {
             materials,

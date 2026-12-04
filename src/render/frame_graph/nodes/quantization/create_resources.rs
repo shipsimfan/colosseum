@@ -30,7 +30,7 @@ impl QuantizationNode {
             std::mem::size_of::<PushConstants>(),
             None,
             &[device.swapchain_format()],
-            &[descriptor_set_layout],
+            &[descriptor_set_layout.handle()],
             &device,
         )?;
 
