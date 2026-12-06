@@ -1,5 +1,6 @@
 use crate::render::{
-    LitForwardMaterial, LitForwardShader, public_data::materials::DescriptorSetAllocator,
+    DefaultTextures, LitForwardMaterial, LitForwardShader,
+    public_data::materials::DescriptorSetAllocator,
 };
 use alexandria::{Id, SlotMap, gpu::VulkanPipelineLayout};
 use std::sync::Arc;
@@ -8,6 +9,7 @@ mod create;
 mod get;
 mod new;
 mod remove;
+mod update_textures;
 
 /// The items related to lit materials using forward rendering
 pub(in crate::render::public_data::materials) struct LitForwardMaterials {
@@ -25,4 +27,7 @@ pub(in crate::render::public_data::materials) struct LitForwardMaterials {
 
     /// The default lit forward shader for lit forward materials
     default_shader: Arc<LitForwardShader>,
+
+    /// The set of default textures
+    default_textures: Arc<DefaultTextures>,
 }

@@ -1,7 +1,7 @@
 use crate::{
     Result,
     render::{
-        GraphicsDevice, ShaderCode, UnlitMaterial, UnlitShader,
+        GraphicsDevice, ShaderCode, Texture, UnlitMaterial, UnlitShader,
         public_data::materials::UnlitMaterials,
     },
 };
@@ -18,12 +18,14 @@ impl UnlitMaterials {
         name: &str,
         color: Color3f<Linear>,
         shader: Arc<UnlitShader>,
+        albedo: Option<Id<Texture>>,
         device: &GraphicsDevice,
     ) -> Result<Id<UnlitMaterial>> {
         Ok(self.materials.insert(UnlitMaterial::new(
             name,
             color,
             shader,
+            albedo.unwrap_or(self.default_textures.albedo()),
             &mut self.descriptor_sets,
             device,
         )?))

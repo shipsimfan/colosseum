@@ -11,7 +11,7 @@ pub(in crate::render::public_data::primitives::new) fn plane() -> (Vec<Vertex>, 
     let mut vertices = Vec::with_capacity(VERTEX_COUNT);
     let mut indices = Vec::with_capacity(WIDTH * HEIGHT * 6);
 
-    let color = (1.0, 1.0, 1.0);
+    let color = (255, 255, 255);
     for y in 0..=HEIGHT {
         for x in 0..=WIDTH {
             let position = (
@@ -19,7 +19,8 @@ pub(in crate::render::public_data::primitives::new) fn plane() -> (Vec<Vertex>, 
                 y as f32 - HEIGHT as f32 / 2.0,
                 0.0,
             );
-            vertices.push(Vertex::new(position, color, -Vector3f::Z));
+            let uv = (x as f32 / WIDTH as f32, 1.0 - y as f32 / HEIGHT as f32);
+            vertices.push(Vertex::new(position, color, uv, -Vector3f::Z));
         }
     }
 

@@ -1,8 +1,8 @@
 use crate::{
     Result,
     render::{
-        CameraDsl, DescriptorSetLayouts, GraphicsDevice, RenderableDsl, UnlitMaterial,
-        UnlitMaterialDsl, UnlitShader,
+        CameraDsl, DefaultTextures, DescriptorSetLayouts, GraphicsDevice, RenderableDsl,
+        UnlitMaterial, UnlitMaterialDsl, UnlitShader,
         public_data::materials::{
             DescriptorSetAllocator, UnlitMaterialPushConstants, UnlitMaterials,
         },
@@ -14,6 +14,7 @@ use alexandria::{
     math::Color3f,
 };
 use colosseum_core::new_error;
+use std::sync::Arc;
 
 compile_shader! {
     /// The default shader for unlit opaque materials
@@ -25,6 +26,7 @@ compile_shader! {
 impl UnlitMaterials {
     /// Create a new set of [`UnlitMaterials`]
     pub fn new(
+        default_textures: Arc<DefaultTextures>,
         descriptor_set_layouts: &DescriptorSetLayouts,
         device: &GraphicsDevice,
     ) -> Result<UnlitMaterials> {
@@ -35,6 +37,7 @@ impl UnlitMaterials {
                 &[
                     descriptor_set_layouts.get::<CameraDsl>().handle(),
                     descriptor_set_layouts.get::<RenderableDsl>().handle(),
+                    descriptor_set_layouts.get::<UnlitMaterialDsl>().handle(),
                 ],
                 &[VulkanPushConstantRange::new(
                     VulkanShaderStageFlag::Vertex | VulkanShaderStageFlag::Fragment,
@@ -67,6 +70,7 @@ impl UnlitMaterials {
             "Default Unlit Material",
             Color3f::WHITE,
             default_shader.clone(),
+            default_textures.albedo(),
             &mut descriptor_sets,
             device,
         )?);
@@ -77,6 +81,7 @@ impl UnlitMaterials {
             default_material,
             default_shader,
             pipeline_layout,
+            default_textures,
         })
     }
 }

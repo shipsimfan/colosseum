@@ -1,10 +1,14 @@
 use crate::{
     Result,
     render::{
-        GraphicsDevice, UnlitMaterial, UnlitShader, public_data::materials::DescriptorSetAllocator,
+        GraphicsDevice, MAX_FRAMES_IN_FLIGHT, Texture, UnlitMaterial, UnlitShader,
+        public_data::materials::DescriptorSetAllocator,
     },
 };
-use alexandria::math::{Color3f, Linear};
+use alexandria::{
+    Id,
+    math::{Color3f, Linear},
+};
 use std::sync::Arc;
 
 impl UnlitMaterial {
@@ -13,16 +17,19 @@ impl UnlitMaterial {
         name: &str,
         color: Color3f<Linear>,
         shader: Arc<UnlitShader>,
+        albedo: Id<Texture>,
         desciptor_set_allocator: &mut DescriptorSetAllocator,
         device: &GraphicsDevice,
     ) -> Result<UnlitMaterial> {
-        let (descriptor_set, descriptor_pool_index) =
+        let (descriptor_sets, descriptor_pool_index) =
             desciptor_set_allocator.allocate(name, device)?;
 
         Ok(UnlitMaterial {
             color,
             shader,
-            descriptor_set,
+            albedo,
+            descriptor_sets,
+            descriptor_set_textures: [Id::INVALID; MAX_FRAMES_IN_FLIGHT],
             descriptor_pool_index,
         })
     }

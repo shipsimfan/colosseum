@@ -1,6 +1,7 @@
 struct VertexInput {
     float3 position;
     float3 color;
+    float2 uv;
     float3 normal;
 };
 
@@ -8,6 +9,7 @@ struct VertexOutput {
     float4 position : SV_Position;
     float3 world_position;
     float3 color;
+    float2 uv;
     float3 normal;
 };
 
@@ -92,6 +94,9 @@ StructuredBuffer<float4x4> spot_light_matrices;
 [[vk::binding(9, 2)]]
 Sampler2DArrayShadow spot_light_shadow_maps;
 
+[[vk::binding(0, 3)]]
+Sampler2D albedo;
+
 [push_constant]
 ConstantBuffer<PushConstants> pc;
 
@@ -106,6 +111,7 @@ VertexOutput vert_main(VertexInput input) {
     output.world_position = world_position.xyz;
     output.color = input.color * pc.color.rgb;
     output.normal = mul(float3x3(object.model), input.normal);
+    output.uv = input.uv;
     return output;
 }
 
@@ -282,5 +288,7 @@ float4 frag_main(VertexOutput vertex) : SV_Target {
         );
     }
 
-    return float4(vertex.color.rgb * lighting, 1.0);
+    float3 albedo_color = albedo.Sample(vertex.uv).rgb;
+
+    return float4(albedo_color * vertex.color.rgb * lighting, 1.0);
 }

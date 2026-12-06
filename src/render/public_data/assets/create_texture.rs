@@ -17,8 +17,12 @@ impl Assets {
     /// Create a new texture
     ///
     /// The texture cannot be used in rendering until the [`LoadingTexture`] has completed
-    pub fn create_texture(&mut self, name: &str, image: Image) -> Result<LoadingTexture> {
-        let image = image.into_image4(u8::MAX);
+    pub fn create_texture<I: Into<Image>>(
+        &mut self,
+        name: &str,
+        image: I,
+    ) -> Result<LoadingTexture> {
+        let image = image.into().into_image4(u8::MAX);
 
         // Create the Vulkan image
         let mut vk_image = self

@@ -49,6 +49,7 @@ impl LitForwardRenderNode {
                 cmd_buffer,
                 pipeline_layout,
                 object_index,
+                **frame_index,
             );
 
             assets.mesh(mesh).draw(cmd_buffer, 1);

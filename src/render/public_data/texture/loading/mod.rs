@@ -4,6 +4,7 @@ use colosseum_core::Error;
 mod is_complete;
 mod new;
 mod take;
+mod wait;
 
 /// A texture being loaded
 pub struct LoadingTexture {

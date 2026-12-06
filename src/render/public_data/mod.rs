@@ -37,15 +37,24 @@ pub(in crate::render) fn create_public_data_resources(
     world: &mut World,
     device: &Arc<GraphicsDevice>,
     gpu_transfer_queue: GpuTransferQueue,
-    render_gpu_transfer_queue: Option<(&mut RenderGpuTransferQueue, &mut VulkanQueue)>,
+    mut render_gpu_transfer_queue: Option<(&mut RenderGpuTransferQueue, &mut VulkanQueue)>,
 ) -> Result<()> {
     let file_io = world.get_resource::<FileIo>().clone();
 
     let mut assets = Assets::new(device, gpu_transfer_queue, file_io);
-    world.insert_permanent_resource(Primitives::new(&mut assets, render_gpu_transfer_queue)?);
+    world.insert_permanent_resource(Primitives::new(
+        &mut assets,
+        &mut render_gpu_transfer_queue,
+    )?);
+    let default_textures = DefaultTextures::new(&mut assets, render_gpu_transfer_queue)?;
     world.insert_permanent_resource(assets);
 
-    world.insert_permanent_resource(Materials::new(&world.get_resource(), device)?);
+    world.insert_permanent_resource(Materials::new(
+        default_textures.clone(),
+        &world.get_resource(),
+        device,
+    )?);
+    world.insert_permanent_resource(default_textures);
 
     Ok(())
 }

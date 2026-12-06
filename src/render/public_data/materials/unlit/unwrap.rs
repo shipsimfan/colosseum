@@ -1,11 +1,11 @@
-use crate::render::UnlitMaterial;
+use crate::render::{MAX_FRAMES_IN_FLIGHT, UnlitMaterial};
 use alexandria::gpu::VulkanDescriptorSet;
 
 impl UnlitMaterial {
     /// Unwrap the descriptor set and pool index associated with this material
     pub(in crate::render::public_data::materials::unlit) fn unwrap(
         self,
-    ) -> (VulkanDescriptorSet, usize) {
-        (self.descriptor_set, self.descriptor_pool_index)
+    ) -> ([VulkanDescriptorSet; MAX_FRAMES_IN_FLIGHT], usize) {
+        (self.descriptor_sets, self.descriptor_pool_index)
     }
 }

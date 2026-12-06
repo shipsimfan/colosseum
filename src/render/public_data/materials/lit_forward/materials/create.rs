@@ -1,7 +1,7 @@
 use crate::{
     Result,
     render::{
-        GraphicsDevice, LitForwardMaterial, LitForwardShader, ShaderCode,
+        GraphicsDevice, LitForwardMaterial, LitForwardShader, ShaderCode, Texture,
         public_data::materials::LitForwardMaterials,
     },
 };
@@ -20,6 +20,7 @@ impl LitForwardMaterials {
         specular_strength: f32,
         shininess: f32,
         shader: Arc<LitForwardShader>,
+        albedo: Option<Id<Texture>>,
         device: &GraphicsDevice,
     ) -> Result<Id<LitForwardMaterial>> {
         Ok(self.materials.insert(LitForwardMaterial::new(
@@ -28,6 +29,7 @@ impl LitForwardMaterials {
             specular_strength,
             shininess,
             shader,
+            albedo.unwrap_or(self.default_textures.albedo()),
             &mut self.descriptor_sets,
             device,
         )?))

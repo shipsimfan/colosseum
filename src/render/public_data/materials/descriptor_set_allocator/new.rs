@@ -1,7 +1,7 @@
 use crate::{
     Result,
     render::{
-        DescriptorSetLayoutInfo, DescriptorSetLayouts, GraphicsDevice,
+        DescriptorSetLayoutInfo, DescriptorSetLayouts, GraphicsDevice, MAX_FRAMES_IN_FLIGHT,
         public_data::materials::{
             DescriptorSetAllocator, descriptor_set_allocator::DescriptorSetPool,
         },
@@ -22,7 +22,7 @@ impl DescriptorSetAllocator {
         for binding in L::BINDINGS {
             pool_sizes.push(VulkanDescriptorPoolSize::new(
                 binding.r#type(),
-                binding.count() * SETS_PER_POOL,
+                binding.count() * SETS_PER_POOL * MAX_FRAMES_IN_FLIGHT as u32,
             ));
         }
 

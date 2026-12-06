@@ -1,7 +1,7 @@
 use crate::{
     Result,
     render::{
-        GraphicsDevice,
+        GraphicsDevice, MAX_FRAMES_IN_FLIGHT,
         public_data::materials::{
             DescriptorSetAllocator, descriptor_set_allocator::DescriptorSetPool,
         },
@@ -15,12 +15,12 @@ impl DescriptorSetAllocator {
         &mut self,
         name: &str,
         device: &GraphicsDevice,
-    ) -> Result<(VulkanDescriptorSet, usize)> {
+    ) -> Result<([VulkanDescriptorSet; MAX_FRAMES_IN_FLIGHT], usize)> {
         for i in 0..self.pools.len() {
-            if let Some(descriptor_set) =
+            if let Some(descriptor_sets) =
                 self.pools[i].allocate(name, self.layout.handle(), device)?
             {
-                return Ok((descriptor_set, i));
+                return Ok((descriptor_sets, i));
             }
         }
 

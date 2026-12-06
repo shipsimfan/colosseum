@@ -1,13 +1,17 @@
 # ToDo
- 1. Add texture loading
- 2. Add PBR material system
- 3. Add additional colliders
+ 0. Fix semaphore resize bug
+ 1. Add PBR material system
+ 2. Add additional colliders
    1. Add box collider
    2. Add cylinder collider
    3. Add sphere collider
- 4. Add UI system
- 5. Add physics system
- 6. Add collision system
+ 3. Add UI system
+ 4. Add physics system
+ 5. Add collision system
+ 6. Add more texture features
+   1. Add anisotropy
+   2. Add selecting samplers
+   3. Add mip-maps  
  7. Add color grading to tone map node
    1. Add CPU LUT type w/ SlotMap
    2. Add render side LUT (dedicated allocations)

@@ -39,9 +39,12 @@ impl UnlitForwardRenderNode {
 
         // Render each renderable object
         for (material, mesh, object_index) in renderables.iter() {
-            materials
-                .unlit_material(material)
-                .bind(cmd_buffer, pipeline_layout, object_index);
+            materials.unlit_material(material).bind(
+                cmd_buffer,
+                pipeline_layout,
+                object_index,
+                **frame_index,
+            );
 
             assets.mesh(mesh).draw(cmd_buffer, 1);
         }

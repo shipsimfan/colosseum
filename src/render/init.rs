@@ -1,7 +1,7 @@
 use crate::{
     Result, SettingsCache, UserEvent,
     render::{
-        Camera, DirectionalLight, FrameGraph, GraphicsDevice, LightMetadata, PointLight,
+        Camera, DirectionalLight, FrameGraph, GraphicsDevice, LightMetadata, Materials, PointLight,
         ProceduralSkybox, RenderGpuTransferQueue, RenderIndices, Renderer, SpotLight, Swapchain,
         create_fixed_render_data_resources, create_frame_graph_resources,
         create_per_frame_render_data, create_public_data_resources,
@@ -90,6 +90,7 @@ fn init_pre_render<Game: crate::Game>(world: &mut World) {
 fn init_frame_graph_setup<Game: crate::Game>(world: &mut World, indices: &RenderIndices<Game>) {
     world.register_system(FrameGraphSetup, indices.gpu_data_buffers(world).system());
     world.register_system(FrameGraphSetup, Swapchain::acquire_next_image);
+    world.register_system(FrameGraphSetup, Materials::update_textures);
     FrameGraph::<Game>::register_prepare(world);
 }
 

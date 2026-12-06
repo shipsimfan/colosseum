@@ -2,6 +2,7 @@ use crate::render::GraphicsDevice;
 use descriptor_set_allocator::*;
 use std::sync::Arc;
 
+mod default_textures;
 mod descriptor_set_allocator;
 mod id;
 mod lit_forward;
@@ -11,7 +12,9 @@ mod create;
 mod get;
 mod new;
 mod remove;
+mod update_textures;
 
+pub use default_textures::*;
 pub use id::*;
 pub use lit_forward::*;
 pub use unlit::*;

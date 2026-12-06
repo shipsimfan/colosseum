@@ -1,3 +1,4 @@
+mod local;
 mod param;
 mod query;
 mod res;
@@ -6,6 +7,7 @@ mod single;
 mod state;
 mod world;
 
+pub use local::*;
 pub use param::*;
 pub use query::*;
 pub use res::*;

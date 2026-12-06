@@ -3,35 +3,75 @@
 
 const CUBE_VERTICES: &[colosseum::render::Vertex] = &[
     // Front (+Z)
-    colosseum::render::Vertex::new((-1.0, 1.0, 1.0), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
-    colosseum::render::Vertex::new((1.0, 1.0, 1.0), (0.0, 0.0, 1.0), (0.0, 0.0, 1.0)),
-    colosseum::render::Vertex::new((-1.0, -1.0, 1.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
-    colosseum::render::Vertex::new((1.0, -1.0, 1.0), (0.0, 1.0, 1.0), (0.0, 0.0, 1.0)),
+    colosseum::render::Vertex::new((-1.0, 1.0, 1.0), (0, 0, 0), (0.0, 0.0), (0.0, 0.0, 1.0)),
+    colosseum::render::Vertex::new((1.0, 1.0, 1.0), (0, 0, 255), (1.0, 0.0), (0.0, 0.0, 1.0)),
+    colosseum::render::Vertex::new((-1.0, -1.0, 1.0), (0, 255, 0), (0.0, 1.0), (0.0, 0.0, 1.0)),
+    colosseum::render::Vertex::new((1.0, -1.0, 1.0), (0, 255, 255), (1.0, 1.0), (0.0, 0.0, 1.0)),
     // Back (-Z)
-    colosseum::render::Vertex::new((-1.0, 1.0, -1.0), (1.0, 0.0, 0.0), (0.0, 0.0, -1.0)),
-    colosseum::render::Vertex::new((1.0, 1.0, -1.0), (1.0, 0.0, 1.0), (0.0, 0.0, -1.0)),
-    colosseum::render::Vertex::new((-1.0, -1.0, -1.0), (1.0, 1.0, 0.0), (0.0, 0.0, -1.0)),
-    colosseum::render::Vertex::new((1.0, -1.0, -1.0), (1.0, 1.0, 1.0), (0.0, 0.0, -1.0)),
+    colosseum::render::Vertex::new((-1.0, 1.0, -1.0), (255, 0, 0), (0.0, 0.0), (0.0, 0.0, -1.0)),
+    colosseum::render::Vertex::new(
+        (1.0, 1.0, -1.0),
+        (255, 0, 255),
+        (1.0, 0.0),
+        (0.0, 0.0, -1.0),
+    ),
+    colosseum::render::Vertex::new(
+        (-1.0, -1.0, -1.0),
+        (255, 255, 0),
+        (0.0, 1.0),
+        (0.0, 0.0, -1.0),
+    ),
+    colosseum::render::Vertex::new(
+        (1.0, -1.0, -1.0),
+        (255, 255, 255),
+        (1.0, 1.0),
+        (0.0, 0.0, -1.0),
+    ),
     // Top (+Y)
-    colosseum::render::Vertex::new((-1.0, 1.0, 1.0), (0.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
-    colosseum::render::Vertex::new((-1.0, 1.0, -1.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, 1.0, 1.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, 1.0, -1.0), (1.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+    colosseum::render::Vertex::new((-1.0, 1.0, 1.0), (0, 0, 0), (0.0, 0.0), (0.0, 1.0, 0.0)),
+    colosseum::render::Vertex::new((-1.0, 1.0, -1.0), (255, 0, 0), (0.0, 1.0), (0.0, 1.0, 0.0)),
+    colosseum::render::Vertex::new((1.0, 1.0, 1.0), (0, 0, 255), (1.0, 0.0), (0.0, 1.0, 0.0)),
+    colosseum::render::Vertex::new((1.0, 1.0, -1.0), (255, 0, 255), (1.0, 1.0), (0.0, 1.0, 0.0)),
     // Bottom (-Y)
-    colosseum::render::Vertex::new((-1.0, -1.0, 1.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, -1.0, 1.0), (0.0, 1.0, 1.0), (0.0, -1.0, 0.0)),
-    colosseum::render::Vertex::new((-1.0, -1.0, -1.0), (1.0, 1.0, 0.0), (0.0, -1.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, -1.0, -1.0), (1.0, 1.0, 1.0), (0.0, -1.0, 0.0)),
+    colosseum::render::Vertex::new((-1.0, -1.0, 1.0), (0, 255, 0), (0.0, 0.0), (0.0, -1.0, 0.0)),
+    colosseum::render::Vertex::new(
+        (1.0, -1.0, 1.0),
+        (0, 255, 255),
+        (1.0, 0.0),
+        (0.0, -1.0, 0.0),
+    ),
+    colosseum::render::Vertex::new(
+        (-1.0, -1.0, -1.0),
+        (255, 255, 0),
+        (0.0, 1.0),
+        (0.0, -1.0, 0.0),
+    ),
+    colosseum::render::Vertex::new(
+        (1.0, -1.0, -1.0),
+        (255, 255, 255),
+        (1.0, 1.0),
+        (0.0, -1.0, 0.0),
+    ),
     // Left (-X)
-    colosseum::render::Vertex::new((-1.0, 1.0, 1.0), (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0)),
-    colosseum::render::Vertex::new((-1.0, -1.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
-    colosseum::render::Vertex::new((-1.0, 1.0, -1.0), (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)),
-    colosseum::render::Vertex::new((-1.0, -1.0, -1.0), (1.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new((-1.0, 1.0, 1.0), (0, 0, 0), (0.0, 0.0), (-1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new((-1.0, -1.0, 1.0), (0, 255, 0), (0.0, 1.0), (-1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new((-1.0, 1.0, -1.0), (255, 0, 0), (1.0, 0.0), (-1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new(
+        (-1.0, -1.0, -1.0),
+        (255, 255, 0),
+        (1.0, 1.0),
+        (-1.0, 0.0, 0.0),
+    ),
     // Right (+X)
-    colosseum::render::Vertex::new((1.0, 1.0, 1.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, 1.0, -1.0), (1.0, 0.0, 1.0), (1.0, 0.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, -1.0, 1.0), (0.0, 1.0, 1.0), (1.0, 0.0, 0.0)),
-    colosseum::render::Vertex::new((1.0, -1.0, -1.0), (1.0, 1.0, 1.0), (1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new((1.0, 1.0, 1.0), (0, 0, 255), (0.0, 0.0), (1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new((1.0, 1.0, -1.0), (255, 0, 255), (1.0, 0.0), (1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new((1.0, -1.0, 1.0), (0, 255, 255), (0.0, 1.0), (1.0, 0.0, 0.0)),
+    colosseum::render::Vertex::new(
+        (1.0, -1.0, -1.0),
+        (255, 255, 255),
+        (1.0, 1.0),
+        (1.0, 0.0, 0.0),
+    ),
 ];
 const CUBE_INDICES: &[[u32; 3]] = &[
     [0, 2, 1],
@@ -150,7 +190,7 @@ fn init_main_scene(
     // Get materials
     let mut materials = world.get_resource_mut::<colosseum::render::Materials>();
     let cube_material =
-        materials.create_lit_forward("Cube Material", (1.0, 1.0, 1.0), 1.0, 256.0, None)?;
+        materials.create_lit_forward("Cube Material", (1.0, 1.0, 1.0), 1.0, 256.0, None, None)?;
     let sphere_material = materials.default_lit_forward();
 
     // Get the sphere mesh

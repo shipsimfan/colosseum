@@ -4,8 +4,8 @@ version = 4
 
 [[package]]
 name = "alexandria"
-version = "0.22.0"
-source = "git+https://github.com/shipsimfan/alexandria#4c248efbf63710df37956f7bdd3977dafcc2f765"
+version = "0.22.1"
+source = "git+https://github.com/shipsimfan/alexandria#8b3e0d2c5a6214375401e0ebedf935dcdf5699a8"
 dependencies = [
  "alexandria-macros",
  "data-format",
@@ -21,8 +21,8 @@ dependencies = [
 
 [[package]]
 name = "alexandria-macros"
-version = "0.22.0"
-source = "git+https://github.com/shipsimfan/alexandria#4c248efbf63710df37956f7bdd3977dafcc2f765"
+version = "0.22.1"
+source = "git+https://github.com/shipsimfan/alexandria#8b3e0d2c5a6214375401e0ebedf935dcdf5699a8"
 dependencies = [
  "proc-macro-util",
 ]
@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "colosseum"
-version = "0.23.3"
+version = "0.24.0"
 dependencies = [
  "alexandria",
  "argparse",
@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "colosseum-build"
-version = "0.23.3"
+version = "0.24.0"
 dependencies = [
  "alexandria",
  "time",
@@ -62,7 +62,7 @@ dependencies = [
 
 [[package]]
 name = "colosseum-core"
-version = "0.23.3"
+version = "0.24.0"
 dependencies = [
  "alexandria",
  "argparse",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "colosseum-ecs"
-version = "0.23.3"
+version = "0.24.0"
 dependencies = [
  "alexandria",
  "colosseum-core",
@@ -81,7 +81,7 @@ dependencies = [
 
 [[package]]
 name = "colosseum-macros"
-version = "0.23.3"
+version = "0.24.0"
 dependencies = [
  "proc-macro-util",
 ]
@@ -96,8 +96,8 @@ dependencies = [
 
 [[package]]
 name = "data-structures"
-version = "1.2.0"
-source = "git+https://github.com/shipsimfan/lib-data-structures#ce0122c3869d1deff5ebea0a1482b81e982ae24b"
+version = "1.3.0"
+source = "git+https://github.com/shipsimfan/lib-data-structures#5facfe60df9218dd21630abe6350523ece76396c"
 
 [[package]]
 name = "dioptra"

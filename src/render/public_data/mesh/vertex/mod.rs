@@ -1,4 +1,4 @@
-use alexandria::math::{Color3f, Linear, Vector3f};
+use alexandria::math::{Color3u, Linear, Vector2f, Vector3f};
 
 mod descriptors;
 mod from;
@@ -14,7 +14,10 @@ pub struct Vertex {
     position: Vector3f,
 
     /// The color of the vertex
-    color: Color3f<Linear>,
+    color: Color3u<Linear>,
+
+    /// The UV position of the vertex
+    uv: Vector2f,
 
     /// The normal of the vertex
     normal: Vector3f,

@@ -26,7 +26,7 @@ impl GpuTransferQueue {
         image: Image4,
         texture: Texture,
     ) -> Result<LoadingTexture> {
-        let (sender, receiver) = single_value_channel(false)?;
+        let (sender, receiver) = single_value_channel(true)?;
 
         self.queue
             .send(GpuTransferCommand::Texture {

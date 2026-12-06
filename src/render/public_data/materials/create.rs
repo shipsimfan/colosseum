@@ -1,7 +1,8 @@
 use crate::{
     Result,
     render::{
-        LitForwardMaterial, LitForwardShader, Materials, ShaderCode, UnlitMaterial, UnlitShader,
+        LitForwardMaterial, LitForwardShader, Materials, ShaderCode, Texture, UnlitMaterial,
+        UnlitShader,
     },
 };
 use alexandria::{
@@ -17,11 +18,13 @@ impl Materials {
         name: &str,
         color: C,
         shader: Option<Arc<UnlitShader>>,
+        albedo: Option<Id<Texture>>,
     ) -> Result<Id<UnlitMaterial>> {
         self.unlit.create(
             name,
             color.into().into_linear(),
             shader.unwrap_or_else(|| self.default_unlit_shader().clone()),
+            albedo,
             &self.device,
         )
     }
@@ -42,6 +45,7 @@ impl Materials {
         specular_strength: f32,
         shininess: f32,
         shader: Option<Arc<LitForwardShader>>,
+        albedo: Option<Id<Texture>>,
     ) -> Result<Id<LitForwardMaterial>> {
         self.lit_forward.create(
             name,
@@ -49,6 +53,7 @@ impl Materials {
             specular_strength,
             shininess,
             shader.unwrap_or_else(|| self.default_lit_forward_shader().clone()),
+            albedo,
             &self.device,
         )
     }

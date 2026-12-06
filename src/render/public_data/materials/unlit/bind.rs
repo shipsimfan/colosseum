@@ -1,5 +1,7 @@
 use crate::render::{UnlitMaterial, public_data::materials::UnlitMaterialPushConstants};
-use alexandria::gpu::{VulkanCommandBuffer, VulkanPipelineLayout, VulkanShaderStageFlag};
+use alexandria::gpu::{
+    VulkanCommandBuffer, VulkanPipelineBindPoint, VulkanPipelineLayout, VulkanShaderStageFlag,
+};
 use colosseum_core::as_bytes;
 
 impl UnlitMaterial {
@@ -9,6 +11,7 @@ impl UnlitMaterial {
         cmd_buffer: &mut VulkanCommandBuffer,
         pipeline_layout: &VulkanPipelineLayout,
         object_index: usize,
+        frame_index: usize,
     ) {
         self.shader.bind(cmd_buffer);
 
@@ -21,6 +24,13 @@ impl UnlitMaterial {
             VulkanShaderStageFlag::Vertex | VulkanShaderStageFlag::Fragment,
             0,
             as_bytes(&push_constants),
+        );
+
+        cmd_buffer.cmd_bind_descriptor_set(
+            VulkanPipelineBindPoint::Graphics,
+            pipeline_layout,
+            2,
+            &self.descriptor_sets[frame_index],
         );
     }
 }

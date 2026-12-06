@@ -5,19 +5,20 @@ pub(in crate::render::public_data::primitives::new) fn cylinder() -> (Vec<Vertex
     const SEGMENTS: usize = 32;
     const HEIGHT: f32 = 2.0;
 
-    let mut vertices = Vec::with_capacity(SEGMENTS * 4 + 2);
+    let mut vertices = Vec::with_capacity(SEGMENTS * 4 + 4);
     let mut indices = Vec::with_capacity(SEGMENTS * 12);
 
-    let color = (1.0, 1.0, 1.0);
+    let color = (255, 255, 255);
 
     // Side vertices (radial normals)
-    for i in 0..SEGMENTS {
-        let angle = (i as f32 / SEGMENTS as f32) * std::f32::consts::TAU;
+    for i in 0..=SEGMENTS {
+        let angle = ((i % SEGMENTS) as f32 / SEGMENTS as f32) * std::f32::consts::TAU;
         let x = angle.cos();
         let z = angle.sin();
         let normal = (x, 0.0, z);
-        vertices.push(Vertex::new((x, HEIGHT / 2.0, z), color, normal));
-        vertices.push(Vertex::new((x, -HEIGHT / 2.0, z), color, normal));
+        let u = i as f32 / SEGMENTS as f32;
+        vertices.push(Vertex::new((x, HEIGHT / 2.0, z), color, (u, 0.0), normal));
+        vertices.push(Vertex::new((x, -HEIGHT / 2.0, z), color, (u, 1.0), normal));
     }
 
     // Top cap ring (+Y normal)
@@ -26,7 +27,12 @@ pub(in crate::render::public_data::primitives::new) fn cylinder() -> (Vec<Vertex
         let angle = (i as f32 / SEGMENTS as f32) * std::f32::consts::TAU;
         let x = angle.cos();
         let z = angle.sin();
-        vertices.push(Vertex::new((x, HEIGHT / 2.0, z), color, (0.0, 1.0, 0.0)));
+        vertices.push(Vertex::new(
+            (x, HEIGHT / 2.0, z),
+            color,
+            ((x + 1.0) / 2.0, (z + 1.0) / 2.0),
+            (0.0, 1.0, 0.0),
+        ));
     }
 
     // Bottom cap ring (-Y normal)
@@ -35,7 +41,12 @@ pub(in crate::render::public_data::primitives::new) fn cylinder() -> (Vec<Vertex
         let angle = (i as f32 / SEGMENTS as f32) * std::f32::consts::TAU;
         let x = angle.cos();
         let z = angle.sin();
-        vertices.push(Vertex::new((x, -HEIGHT / 2.0, z), color, (0.0, -1.0, 0.0)));
+        vertices.push(Vertex::new(
+            (x, -HEIGHT / 2.0, z),
+            color,
+            ((x + 1.0) / 2.0, (1.0 - z) / 2.0),
+            (0.0, -1.0, 0.0),
+        ));
     }
 
     // Top and bottom center vertices
@@ -43,12 +54,14 @@ pub(in crate::render::public_data::primitives::new) fn cylinder() -> (Vec<Vertex
     vertices.push(Vertex::new(
         (0.0, HEIGHT / 2.0, 0.0),
         color,
+        (0.5, 0.5),
         (0.0, 1.0, 0.0),
     ));
     let bottom_center = vertices.len() as u32;
     vertices.push(Vertex::new(
         (0.0, -HEIGHT / 2.0, 0.0),
         color,
+        (0.5, 0.5),
         (0.0, -1.0, 0.0),
     ));
 
@@ -56,8 +69,9 @@ pub(in crate::render::public_data::primitives::new) fn cylinder() -> (Vec<Vertex
         let next = (i + 1) % SEGMENTS;
 
         // Side faces
-        indices.push([i as u32 * 2, next as u32 * 2, i as u32 * 2 + 1]);
-        indices.push([next as u32 * 2, next as u32 * 2 + 1, i as u32 * 2 + 1]);
+        let side_next = (i + 1) as u32 * 2;
+        indices.push([i as u32 * 2, side_next, i as u32 * 2 + 1]);
+        indices.push([side_next, side_next + 1, i as u32 * 2 + 1]);
 
         // Top face
         indices.push([

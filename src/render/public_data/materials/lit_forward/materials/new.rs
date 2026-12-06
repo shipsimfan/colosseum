@@ -1,8 +1,8 @@
 use crate::{
     Result,
     render::{
-        CameraDsl, DescriptorSetLayouts, GraphicsDevice, LightsDsl, LitForwardMaterial,
-        LitForwardShader, LitMaterialDsl, RenderableDsl,
+        CameraDsl, DefaultTextures, DescriptorSetLayouts, GraphicsDevice, LightsDsl,
+        LitForwardMaterial, LitForwardShader, LitMaterialDsl, RenderableDsl,
         public_data::materials::{
             DescriptorSetAllocator, LitForwardMaterialPushConstants, LitForwardMaterials,
         },
@@ -14,6 +14,7 @@ use alexandria::{
     math::Color3f,
 };
 use colosseum_core::new_error;
+use std::sync::Arc;
 
 compile_shader! {
     /// The default shader for lit forward opaque materials
@@ -25,6 +26,7 @@ compile_shader! {
 impl LitForwardMaterials {
     /// Create a new set of [`LitForwardMaterials`]
     pub fn new(
+        default_textures: Arc<DefaultTextures>,
         descriptor_set_layouts: &DescriptorSetLayouts,
         device: &GraphicsDevice,
     ) -> Result<LitForwardMaterials> {
@@ -36,6 +38,7 @@ impl LitForwardMaterials {
                     descriptor_set_layouts.get::<CameraDsl>().handle(),
                     descriptor_set_layouts.get::<RenderableDsl>().handle(),
                     descriptor_set_layouts.get::<LightsDsl>().handle(),
+                    descriptor_set_layouts.get::<LitMaterialDsl>().handle(),
                 ],
                 &[VulkanPushConstantRange::new(
                     VulkanShaderStageFlag::Vertex | VulkanShaderStageFlag::Fragment,
@@ -75,6 +78,7 @@ impl LitForwardMaterials {
             0.5,
             32.0,
             default_shader.clone(),
+            default_textures.albedo(),
             &mut descriptor_sets,
             device,
         )?);
@@ -85,6 +89,7 @@ impl LitForwardMaterials {
             pipeline_layout,
             default_material,
             default_shader,
+            default_textures,
         })
     }
 }
