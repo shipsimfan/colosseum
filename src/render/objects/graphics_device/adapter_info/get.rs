@@ -39,4 +39,9 @@ impl<'instance> VulkanAdapterInfo<'instance> {
     pub fn memory_properties(&self) -> &VulkanAdapterMemoryProperties {
         &self.memory_properties
     }
+
+    /// Get the maximum supported anisotropy for this adapter
+    pub fn max_anisotropy(&self) -> f32 {
+        self.max_anisotropy
+    }
 }

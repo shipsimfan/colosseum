@@ -26,4 +26,7 @@ pub(crate) struct GraphicsDevice {
 
     /// The memory properties of the device
     memory_properties: VulkanAdapterMemoryProperties,
+
+    /// The maximum supported anisotropy for the device
+    max_anisotropy: f32,
 }

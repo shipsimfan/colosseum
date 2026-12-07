@@ -143,15 +143,21 @@ struct CubeSettings {}
 /// The resource for handling mesh loading
 struct MeshLoading {
     /// The mesh transfer handle for the cube mesh
-    transfer: Option<colosseum::render::LoadingMesh>,
+    mesh_transfer: Option<colosseum::render::LoadingMesh>,
+
+    /// The texture transfer handle for the cube texture
+    texture_transfer: Option<colosseum::render::LoadingTexture>,
 }
 
 impl MeshLoading {
     fn new(assets: &mut colosseum::render::Assets) -> colosseum::Result<MeshLoading> {
-        let transfer = assets.create_mesh("Cube", CUBE_VERTICES.to_vec(), CUBE_INDICES.to_vec())?;
+        let mesh_transfer =
+            assets.create_mesh("Cube", CUBE_VERTICES.to_vec(), CUBE_INDICES.to_vec())?;
+        let texture_transfer = assets.load_texture("./examples/wood-crate-albedo.qoi");
 
         Ok(MeshLoading {
-            transfer: Some(transfer),
+            mesh_transfer: Some(mesh_transfer),
+            texture_transfer: Some(texture_transfer),
         })
     }
 
@@ -160,17 +166,29 @@ impl MeshLoading {
         mut next_scene: colosseum::ecs::ResMut<colosseum::update::NextScene>,
         mut assets: colosseum::ecs::ResMut<colosseum::render::Assets>,
     ) -> colosseum::Result<()> {
-        match &mut self.transfer {
-            Some(transfer) => {
-                if !transfer.is_complete(&mut assets) {
+        match &mut self.mesh_transfer {
+            Some(mesh_transfer) => {
+                if !mesh_transfer.is_complete(&mut assets) {
                     return Ok(());
                 }
             }
             None => unreachable!(),
         };
 
-        let mesh = assets.complete_mesh(self.transfer.take().unwrap())?;
-        next_scene.set(move |world: &mut colosseum::ecs::World| init_main_scene(world, mesh));
+        match &mut self.texture_transfer {
+            Some(texture_transfer) => {
+                if !texture_transfer.is_complete(&mut assets) {
+                    return Ok(());
+                }
+            }
+            None => unreachable!(),
+        };
+
+        let mesh = assets.complete_mesh(self.mesh_transfer.take().unwrap())?;
+        let texture = assets.complete_texture(self.texture_transfer.take().unwrap())?;
+
+        next_scene
+            .set(move |world: &mut colosseum::ecs::World| init_main_scene(world, mesh, texture));
         Ok(())
     }
 }
@@ -179,6 +197,7 @@ impl MeshLoading {
 fn init_main_scene(
     world: &mut colosseum::ecs::World,
     cube_mesh: colosseum::Id<colosseum::render::Mesh>,
+    cube_texture: colosseum::Id<colosseum::render::Texture>,
 ) -> colosseum::Result<()> {
     // Add FPS counter
     world.insert_resource(FpsCounter::new());
@@ -189,8 +208,14 @@ fn init_main_scene(
 
     // Get materials
     let mut materials = world.get_resource_mut::<colosseum::render::Materials>();
-    let cube_material =
-        materials.create_lit_forward("Cube Material", (1.0, 1.0, 1.0), 1.0, 256.0, None, None)?;
+    let cube_material = materials.create_lit_forward(
+        "Cube Material",
+        (1.0, 1.0, 1.0),
+        1.0,
+        256.0,
+        None,
+        Some(cube_texture),
+    )?;
     let sphere_material = materials.default_lit_forward();
 
     // Get the sphere mesh

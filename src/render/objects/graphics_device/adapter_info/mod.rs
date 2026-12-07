@@ -37,4 +37,7 @@ pub(in crate::render::objects::graphics_device) struct VulkanAdapterInfo<'instan
 
     /// The memory properties of this adapter
     memory_properties: VulkanAdapterMemoryProperties,
+
+    /// The maximum supported anisotropy for this adapter
+    max_anisotropy: f32,
 }

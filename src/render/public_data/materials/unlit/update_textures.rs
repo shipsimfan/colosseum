@@ -20,7 +20,7 @@ impl UnlitMaterial {
                     0,
                     VulkanDescriptorType::CombinedImageSampler,
                     &[VulkanDescriptorImageInfo::new(
-                        samplers.linear(),
+                        samplers.linear_aniso(),
                         assets.texture(self.albedo).image_view(),
                         VulkanImageLayout::ShaderReadOnlyOptimal,
                     )],

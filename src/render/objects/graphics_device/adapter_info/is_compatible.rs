@@ -59,6 +59,8 @@ impl<'instance> VulkanAdapterInfo<'instance> {
         }
         let device_local_vram = MemorySize::new(device_local_vram);
 
+        let max_anisotropy = properties.max_sampler_anisotropy();
+
         Ok(Some(VulkanAdapterInfo {
             adapter,
             name,
@@ -69,6 +71,7 @@ impl<'instance> VulkanAdapterInfo<'instance> {
             transfer_queue_family_index,
             device_local_vram,
             memory_properties,
+            max_anisotropy,
         }))
     }
 }
@@ -88,7 +91,7 @@ fn has_required_features(adapter: &VulkanAdapter, device_name: &str, logger: &Lo
         &mut extended_dynamic_state as _,
     ]);
 
-    if !vulkan_10_features.image_cube_array() {
+    if !vulkan_10_features.image_cube_array() || !vulkan_10_features.sampler_anisotropy() {
         warning!(
             logger,
             "Adapter \"{}\" rejected because it does not support required Vulkan 1.0 features",

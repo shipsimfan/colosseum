@@ -6,6 +6,9 @@ mod new;
 
 /// The fixed samplers used in the rendering pipeline
 pub(in crate::render) struct Samplers {
+    /// A linear sampler with anisotropic filtering
+    linear_aniso: VulkanSampler,
+
     /// A linear sampler without anisotropic filtering
     linear: Arc<VulkanSampler>,
 

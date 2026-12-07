@@ -4,8 +4,8 @@ version = 4
 
 [[package]]
 name = "alexandria"
-version = "0.22.1"
-source = "git+https://github.com/shipsimfan/alexandria#8b3e0d2c5a6214375401e0ebedf935dcdf5699a8"
+version = "0.22.2"
+source = "git+https://github.com/shipsimfan/alexandria#72ec0fb3215ef0844560adfefddf819e29092d5d"
 dependencies = [
  "alexandria-macros",
  "data-format",
@@ -21,8 +21,8 @@ dependencies = [
 
 [[package]]
 name = "alexandria-macros"
-version = "0.22.1"
-source = "git+https://github.com/shipsimfan/alexandria#8b3e0d2c5a6214375401e0ebedf935dcdf5699a8"
+version = "0.22.2"
+source = "git+https://github.com/shipsimfan/alexandria#72ec0fb3215ef0844560adfefddf819e29092d5d"
 dependencies = [
  "proc-macro-util",
 ]

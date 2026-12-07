@@ -32,7 +32,9 @@ impl GraphicsDevice {
         let adapter = select_adapter(adapter, instance, &surface, &logger)?;
 
         // Create the Vulkan device
-        let mut vulkan_10_features = VulkanDeviceFeatures::default().enable_image_cube_array();
+        let mut vulkan_10_features = VulkanDeviceFeatures::default()
+            .enable_image_cube_array()
+            .enable_sampler_anisotropy();
         let mut vulkan_11_features =
             VulkanDeviceVulkan11Features::default().enable_shader_draw_parameters();
         let mut vulkan_12_features = VulkanDeviceVulkan12Features::default()
@@ -82,6 +84,7 @@ impl GraphicsDevice {
             render_queue_family: adapter.graphics_queue_family_index(),
             swapchain_format: adapter.swapchain_format(),
             memory_properties: adapter.memory_properties().clone(),
+            max_anisotropy: adapter.max_anisotropy(),
         });
 
         // Create the transfer queue

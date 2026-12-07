@@ -22,4 +22,9 @@ impl GraphicsDevice {
     pub(in crate::render) fn memory_properties(&self) -> &VulkanAdapterMemoryProperties {
         &self.memory_properties
     }
+
+    /// Get the maximum supported anisotropy for this graphics device
+    pub(in crate::render) fn max_anisotropy(&self) -> f32 {
+        self.max_anisotropy
+    }
 }
