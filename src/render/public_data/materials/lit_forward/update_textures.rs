@@ -1,4 +1,7 @@
-use crate::render::{Assets, GraphicsDevice, LitForwardMaterial, Samplers};
+use crate::render::{
+    Assets, GraphicsDevice, LitForwardMaterial, Samplers,
+    public_data::materials::lit_forward::LitForwardTextureState,
+};
 use alexandria::gpu::{
     VulkanDescriptorImageInfo, VulkanDescriptorType, VulkanImageLayout, VulkanWriteDescriptorSet,
 };
@@ -12,7 +15,12 @@ impl LitForwardMaterial {
         frame_index: usize,
         device: &GraphicsDevice,
     ) {
-        if self.descriptor_set_textures[frame_index] != self.albedo {
+        let texture_state = LitForwardTextureState {
+            albedo: self.albedo,
+            albedo_sampler: self.albedo_sampler,
+        };
+
+        if self.descriptor_set_textures[frame_index] != texture_state {
             device.update_descriptor_sets(
                 &[VulkanWriteDescriptorSet::new(
                     &self.descriptor_sets[frame_index],
@@ -20,7 +28,7 @@ impl LitForwardMaterial {
                     0,
                     VulkanDescriptorType::CombinedImageSampler,
                     &[VulkanDescriptorImageInfo::new(
-                        samplers.linear_aniso(),
+                        self.albedo_sampler.vulkan_sampler(samplers),
                         assets.texture(self.albedo).image_view(),
                         VulkanImageLayout::ShaderReadOnlyOptimal,
                     )],
@@ -29,7 +37,7 @@ impl LitForwardMaterial {
                 &[],
             );
 
-            self.descriptor_set_textures[frame_index] = self.albedo;
+            self.descriptor_set_textures[frame_index] = texture_state;
         }
     }
 }

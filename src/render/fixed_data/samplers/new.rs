@@ -13,6 +13,34 @@ use crate::{
 impl Samplers {
     /// Create a new set of [`Samplers`]
     pub fn new(device: &GraphicsDevice) -> Result<Samplers> {
+        // Create the nearest-neighbor sampler without anisotropic filtering
+        #[cfg_attr(not(debug_assertions), allow(unused_mut))]
+        let mut nearest = device
+            .create_sampler(
+                0,
+                VulkanFilter::Nearest,
+                VulkanFilter::Nearest,
+                VulkanSamplerMipmapMode::Nearest,
+                VulkanSamplerAddressMode::ClampToEdge,
+                VulkanSamplerAddressMode::ClampToEdge,
+                VulkanSamplerAddressMode::ClampToEdge,
+                0.0,
+                false,
+                1.0,
+                false,
+                VulkanCompareOp::Never,
+                0.0,
+                0.0,
+                VulkanBorderColor::FloatTransparentBlack,
+                false,
+            )
+            .map_err(|error| new_error!("unable to create the nearest sampler - {}", error))?;
+
+        #[cfg(debug_assertions)]
+        device
+            .set_object_name(&mut nearest, c"Nearest Sampler")
+            .map_err(|error| new_error!("unable to name the nearest sampler - {}", error))?;
+
         // Create the linear sampler with anisotropic filtering
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
         let mut linear_aniso = device
@@ -110,6 +138,7 @@ impl Samplers {
             .map_err(|error| new_error!("unable to name the pcf sampler - {}", error))?;
 
         Ok(Samplers {
+            nearest,
             linear_aniso,
             linear: Arc::new(linear),
             pcf: Arc::new(pcf),

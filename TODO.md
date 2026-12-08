@@ -1,8 +1,7 @@
 # ToDo
  0. Fix semaphore resize bug
  1. Add more texture features
-   1. Add selecting samplers
-   2. Add mip-maps  
+   1. Add mip-maps
  2. Add PBR material system
    1. Add normal mapping
    2. Add BRDF

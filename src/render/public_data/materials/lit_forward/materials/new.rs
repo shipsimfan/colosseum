@@ -2,7 +2,7 @@ use crate::{
     Result,
     render::{
         CameraDsl, DefaultTextures, DescriptorSetLayouts, GraphicsDevice, LightsDsl,
-        LitForwardMaterial, LitForwardShader, LitMaterialDsl, RenderableDsl,
+        LitForwardMaterial, LitForwardShader, LitMaterialDsl, RenderableDsl, Sampler,
         public_data::materials::{
             DescriptorSetAllocator, LitForwardMaterialPushConstants, LitForwardMaterials,
         },
@@ -79,6 +79,7 @@ impl LitForwardMaterials {
             32.0,
             default_shader.clone(),
             default_textures.albedo(),
+            Sampler::default(),
             &mut descriptor_sets,
             device,
         )?);

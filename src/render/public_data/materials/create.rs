@@ -1,8 +1,8 @@
 use crate::{
     Result,
     render::{
-        LitForwardMaterial, LitForwardShader, Materials, ShaderCode, Texture, UnlitMaterial,
-        UnlitShader,
+        LitForwardMaterial, LitForwardShader, Materials, Sampler, ShaderCode, Texture,
+        UnlitMaterial, UnlitShader,
     },
 };
 use alexandria::{
@@ -46,6 +46,7 @@ impl Materials {
         shininess: f32,
         shader: Option<Arc<LitForwardShader>>,
         albedo: Option<Id<Texture>>,
+        albedo_sampler: Sampler,
     ) -> Result<Id<LitForwardMaterial>> {
         self.lit_forward.create(
             name,
@@ -54,6 +55,7 @@ impl Materials {
             shininess,
             shader.unwrap_or_else(|| self.default_lit_forward_shader().clone()),
             albedo,
+            albedo_sampler,
             &self.device,
         )
     }

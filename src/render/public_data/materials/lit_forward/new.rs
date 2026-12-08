@@ -1,8 +1,9 @@
 use crate::{
     Result,
     render::{
-        GraphicsDevice, LitForwardMaterial, LitForwardShader, MAX_FRAMES_IN_FLIGHT, Texture,
-        public_data::materials::DescriptorSetAllocator,
+        GraphicsDevice, LitForwardMaterial, LitForwardShader, MAX_FRAMES_IN_FLIGHT, Sampler,
+        Texture,
+        public_data::materials::{DescriptorSetAllocator, lit_forward::LitForwardTextureState},
     },
 };
 use alexandria::{
@@ -20,6 +21,7 @@ impl LitForwardMaterial {
         shininess: f32,
         shader: Arc<LitForwardShader>,
         albedo: Id<Texture>,
+        albedo_sampler: Sampler,
         desciptor_set_allocator: &mut DescriptorSetAllocator,
         device: &GraphicsDevice,
     ) -> Result<LitForwardMaterial> {
@@ -31,9 +33,13 @@ impl LitForwardMaterial {
             specular_strength,
             shininess,
             albedo,
+            albedo_sampler,
             shader,
             descriptor_sets,
-            descriptor_set_textures: [Id::INVALID; MAX_FRAMES_IN_FLIGHT],
+            descriptor_set_textures: [LitForwardTextureState {
+                albedo: Id::INVALID,
+                albedo_sampler,
+            }; MAX_FRAMES_IN_FLIGHT],
             descriptor_pool_index,
         })
     }

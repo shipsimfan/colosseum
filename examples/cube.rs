@@ -215,6 +215,7 @@ fn init_main_scene(
         256.0,
         None,
         Some(cube_texture),
+        colosseum::render::Sampler::default(),
     )?;
     let sphere_material = materials.default_lit_forward();
 

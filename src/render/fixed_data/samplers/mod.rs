@@ -6,6 +6,9 @@ mod new;
 
 /// The fixed samplers used in the rendering pipeline
 pub(in crate::render) struct Samplers {
+    /// A nearest-neighbor sampler without anisotropic filtering
+    nearest: VulkanSampler,
+
     /// A linear sampler with anisotropic filtering
     linear_aniso: VulkanSampler,
 

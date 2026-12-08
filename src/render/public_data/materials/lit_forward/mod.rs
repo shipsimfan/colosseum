@@ -1,4 +1,4 @@
-use crate::render::{MAX_FRAMES_IN_FLIGHT, Texture};
+use crate::render::{MAX_FRAMES_IN_FLIGHT, Sampler, Texture};
 use alexandria::{
     Id,
     gpu::VulkanDescriptorSet,
@@ -36,14 +36,27 @@ pub struct LitForwardMaterial {
     /// The albedo texture associated with this material
     pub albedo: Id<Texture>,
 
+    /// The sampler associated with the albedo texture
+    pub albedo_sampler: Sampler,
+
     /// The descriptor set associated with this material
     descriptor_sets: [VulkanDescriptorSet; MAX_FRAMES_IN_FLIGHT],
 
     /// The current set of textures for each descriptor set
-    descriptor_set_textures: [Id<Texture>; MAX_FRAMES_IN_FLIGHT],
+    descriptor_set_textures: [LitForwardTextureState; MAX_FRAMES_IN_FLIGHT],
 
     /// The index of5 the descriptor pool this material's descriptor set belongs to
     descriptor_pool_index: usize,
+}
+
+/// The state of textures for a lit forward material
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct LitForwardTextureState {
+    /// The albedo texture associated with this state
+    albedo: Id<Texture>,
+
+    /// The sampler associated with the albedo texture
+    albedo_sampler: Sampler,
 }
 
 /// The push constants provided for lit materials

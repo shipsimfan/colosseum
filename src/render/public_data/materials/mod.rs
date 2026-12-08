@@ -6,6 +6,7 @@ mod default_textures;
 mod descriptor_set_allocator;
 mod id;
 mod lit_forward;
+mod sampler;
 mod unlit;
 
 mod create;
@@ -17,6 +18,7 @@ mod update_textures;
 pub use default_textures::*;
 pub use id::*;
 pub use lit_forward::*;
+pub use sampler::*;
 pub use unlit::*;
 
 /// The collection of materials available for rendering

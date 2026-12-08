@@ -3,6 +3,11 @@ use alexandria::gpu::VulkanSampler;
 use std::sync::Arc;
 
 impl Samplers {
+    /// Get the nearest-neighbor sampler without anisotropic filtering
+    pub fn nearest(&self) -> &VulkanSampler {
+        &self.nearest
+    }
+
     /// Get the linear sampler with anisotropic filtering
     pub fn linear_aniso(&self) -> &VulkanSampler {
         &self.linear_aniso
