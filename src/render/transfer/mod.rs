@@ -26,5 +26,5 @@ pub(crate) struct GpuTransferQueue {
     dst_queue_family_index: u32,
 
     /// The timeline semaphore for texture transfers
-    texture_semaphore: Option<Arc<VulkanSemaphore>>,
+    texture_semaphore: Arc<VulkanSemaphore>,
 }

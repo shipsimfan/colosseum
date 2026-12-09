@@ -21,10 +21,18 @@ impl Assets {
         &mut self,
         name: &str,
         image: I,
+        generate_mipmaps: bool,
     ) -> Result<LoadingTexture> {
         let image = image.into().into_image4(u8::MAX);
 
         // Create the Vulkan image
+        let mut usage = VulkanImageUsageFlag::Sampled | VulkanImageUsageFlag::TransferDst;
+        let mip_levels = if generate_mipmaps {
+            usage |= VulkanImageUsageFlag::TransferSrc;
+            image.width().max(image.height()).ilog2() + 1
+        } else {
+            1
+        };
         let mut vk_image = self
             .device
             .create_image(
@@ -32,11 +40,11 @@ impl Assets {
                 VulkanImageType::_2d,
                 VulkanFormat::R8G8B8A8Srgb,
                 (image.width() as u32, image.height() as u32, 1).into(),
-                1,
+                mip_levels,
                 1,
                 VulkanSampleCountFlag::_1,
                 VulkanImageTiling::Optimal,
-                VulkanImageUsageFlag::Sampled | VulkanImageUsageFlag::TransferDst,
+                usage,
                 VulkanSharingMode::Exclusive,
                 &[],
                 VulkanImageLayout::Undefined,
@@ -74,7 +82,7 @@ impl Assets {
                 VulkanComponentMapping::default(),
                 VulkanImageAspectFlag::Color,
                 0,
-                1,
+                mip_levels,
                 0,
                 1,
             )
@@ -97,6 +105,12 @@ impl Assets {
             })?;
 
         // Create the texture
-        Texture::new(image, image_view, memory, &self.gpu_transfer_queue)
+        Texture::new(
+            image,
+            mip_levels,
+            image_view,
+            memory,
+            &self.gpu_transfer_queue,
+        )
     }
 }

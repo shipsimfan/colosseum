@@ -1,5 +1,5 @@
 use crate::render::GpuAllocatedMemory;
-use alexandria::gpu::VulkanImageView;
+use alexandria::{gpu::VulkanImageView, math::Vector2u};
 
 mod loading;
 
@@ -15,4 +15,10 @@ pub struct Texture {
 
     /// The device memory containing the image
     memory: GpuAllocatedMemory,
+
+    /// The size of the texture in pixels
+    size: Vector2u,
+
+    /// The number of mip levels in the texture
+    mip_levels: u32,
 }

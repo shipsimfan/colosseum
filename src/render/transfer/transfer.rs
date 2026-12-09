@@ -25,6 +25,7 @@ impl GpuTransferQueue {
         &self,
         image: Image4,
         texture: Texture,
+        generate_mipmaps: bool,
     ) -> Result<LoadingTexture> {
         let (sender, receiver) = single_value_channel(true)?;
 
@@ -32,10 +33,11 @@ impl GpuTransferQueue {
             .send(GpuTransferCommand::Texture {
                 image,
                 texture,
+                generate_mipmaps,
                 sender,
             })
             .map_err(|_| new_error!("unable to load texture - GPU transfer queue closed"))?;
 
-        Ok(LoadingTexture::new_transfer(receiver))
+        Ok(LoadingTexture::new_transfer(receiver, generate_mipmaps))
     }
 }

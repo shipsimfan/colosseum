@@ -21,7 +21,10 @@ pub(in crate::render::transfer) enum GpuTransferCommand {
         /// The texture which is the destination of the transfer
         texture: Texture,
 
+        /// Will mip-maps be generated for this texture?
+        generate_mipmaps: bool,
+
         /// The sender for the completion state
-        sender: SingleValueSender<(Texture, Option<u64>)>,
+        sender: SingleValueSender<(Texture, u64)>,
     },
 }

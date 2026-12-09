@@ -1,9 +1,9 @@
 use crate::{
     Result, SettingsCache, UserEvent,
     render::{
-        Camera, DirectionalLight, FrameGraph, GraphicsDevice, LightMetadata, Materials, PointLight,
-        ProceduralSkybox, RenderGpuTransferQueue, RenderIndices, Renderer, SpotLight, Swapchain,
-        create_fixed_render_data_resources, create_frame_graph_resources,
+        Assets, Camera, DirectionalLight, FrameGraph, GraphicsDevice, LightMetadata, Materials,
+        PointLight, ProceduralSkybox, RenderGpuTransferQueue, RenderIndices, Renderer, SpotLight,
+        Swapchain, create_fixed_render_data_resources, create_frame_graph_resources,
         create_per_frame_render_data, create_public_data_resources,
         create_public_data_scene_resources,
         phases::{self, FrameGraphSetup, PostRender, PreRender},
@@ -77,6 +77,7 @@ fn init_pre_render<Game: crate::Game>(world: &mut World) {
     if world.try_get_resource::<RenderGpuTransferQueue>().is_some() {
         world.register_system(PreRender, RenderGpuTransferQueue::system);
     }
+    world.register_system(PreRender, Assets::generate_mip_maps);
 
     ProceduralSkybox::register_system(world);
     world.register_system(PreRender, Camera::system);

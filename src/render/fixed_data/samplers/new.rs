@@ -58,7 +58,7 @@ impl Samplers {
                 false,
                 VulkanCompareOp::Never,
                 0.0,
-                0.0,
+                1000.0,
                 VulkanBorderColor::FloatTransparentBlack,
                 false,
             )

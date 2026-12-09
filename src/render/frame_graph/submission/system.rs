@@ -97,7 +97,8 @@ impl System for FrameGraphSubmissionSystem {
             .map_err(|error| new_error!("unable to begin render command buffer - {}", error))?;
 
         // Insert pipeline barriers for transferred textures
-        let texture_semaphore = assets.insert_texture_barriers(primary_command_buffer);
+        let [texture_semaphore, mip_map_semaphore] =
+            assets.insert_texture_barriers(primary_command_buffer);
 
         // Submit each node
         let mut barriers = self.barriers.as_slice();
@@ -152,19 +153,44 @@ impl System for FrameGraphSubmissionSystem {
             None,
         );
 
-        let wait_semaphores = match texture_semaphore {
-            Some((texture_semaphore, texture_value)) => WaitSemaphores::WithTexture([
+        let texture_semaphore = texture_semaphore.map(|(texture_semaphore, texture_value)| {
+            VulkanSemaphoreSubmitInfo::new(
+                texture_semaphore,
+                texture_value,
+                VulkanPipelineStageFlag::FragmentShader,
+                0,
+                None,
+            )
+        });
+
+        let mip_map_semaphore = mip_map_semaphore.map(|(mip_map_semaphore, mip_map_value)| {
+            VulkanSemaphoreSubmitInfo::new(
+                mip_map_semaphore,
+                mip_map_value,
+                VulkanPipelineStageFlag::FragmentShader,
+                0,
+                None,
+            )
+        });
+
+        let wait_semaphores = match (texture_semaphore, mip_map_semaphore) {
+            (Some(texture_semaphore), Some(mip_map_semaphore)) => WaitSemaphores::Four([
                 acquire_image_semaphore,
                 copy_complete_semaphore,
-                VulkanSemaphoreSubmitInfo::new(
-                    texture_semaphore,
-                    texture_value,
-                    VulkanPipelineStageFlag::FragmentShader,
-                    0,
-                    None,
-                ),
+                texture_semaphore,
+                mip_map_semaphore,
             ]),
-            None => WaitSemaphores::NoTexture([acquire_image_semaphore, copy_complete_semaphore]),
+            (None, Some(mip_map_semaphore)) => WaitSemaphores::Three([
+                acquire_image_semaphore,
+                copy_complete_semaphore,
+                mip_map_semaphore,
+            ]),
+            (Some(texture_semaphore), None) => WaitSemaphores::Three([
+                acquire_image_semaphore,
+                copy_complete_semaphore,
+                texture_semaphore,
+            ]),
+            (None, None) => WaitSemaphores::Two([acquire_image_semaphore, copy_complete_semaphore]),
         };
 
         render_queue
@@ -172,8 +198,9 @@ impl System for FrameGraphSubmissionSystem {
                 &[VulkanSubmitInfo::new(
                     0,
                     match &wait_semaphores {
-                        WaitSemaphores::NoTexture(semaphores) => semaphores,
-                        WaitSemaphores::WithTexture(semaphores) => semaphores,
+                        WaitSemaphores::Two(semaphores) => semaphores,
+                        WaitSemaphores::Three(semaphores) => semaphores,
+                        WaitSemaphores::Four(semaphores) => semaphores,
                     },
                     &[VulkanCommandBufferSubmitInfo::new(
                         primary_command_buffer,
@@ -209,6 +236,7 @@ impl IntoSystem<()> for FrameGraphSubmissionSystem {
 }
 
 enum WaitSemaphores<'a> {
-    NoTexture([VulkanSemaphoreSubmitInfo<'a>; 2]),
-    WithTexture([VulkanSemaphoreSubmitInfo<'a>; 3]),
+    Two([VulkanSemaphoreSubmitInfo<'a>; 2]),
+    Three([VulkanSemaphoreSubmitInfo<'a>; 3]),
+    Four([VulkanSemaphoreSubmitInfo<'a>; 4]),
 }

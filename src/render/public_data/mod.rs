@@ -41,7 +41,7 @@ pub(in crate::render) fn create_public_data_resources(
 ) -> Result<()> {
     let file_io = world.get_resource::<FileIo>().clone();
 
-    let mut assets = Assets::new(device, gpu_transfer_queue, file_io);
+    let mut assets = Assets::new(device, gpu_transfer_queue, file_io)?;
     world.insert_permanent_resource(Primitives::new(
         &mut assets,
         &mut render_gpu_transfer_queue,

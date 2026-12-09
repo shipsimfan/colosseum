@@ -47,7 +47,7 @@ impl GpuTransferQueue {
                 None => VK_QUEUE_FAMILY_IGNORED,
             },
             dst_queue_family_index: destination_queue_family.unwrap_or(VK_QUEUE_FAMILY_IGNORED),
-            texture_semaphore: render_transfer_queue.texture_semaphore().cloned(),
+            texture_semaphore: render_transfer_queue.texture_semaphore().clone(),
         };
 
         Ok((transfer_queue, render_transfer_queue))

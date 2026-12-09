@@ -153,7 +153,7 @@ impl MeshLoading {
     fn new(assets: &mut colosseum::render::Assets) -> colosseum::Result<MeshLoading> {
         let mesh_transfer =
             assets.create_mesh("Cube", CUBE_VERTICES.to_vec(), CUBE_INDICES.to_vec())?;
-        let texture_transfer = assets.load_texture("./examples/wood-crate-albedo.qoi");
+        let texture_transfer = assets.load_texture("./examples/wood-crate-albedo.qoi", true);
 
         Ok(MeshLoading {
             mesh_transfer: Some(mesh_transfer),
@@ -177,7 +177,7 @@ impl MeshLoading {
 
         match &mut self.texture_transfer {
             Some(texture_transfer) => {
-                if !texture_transfer.is_complete(&mut assets) {
+                if !texture_transfer.is_complete(&mut assets)? {
                     return Ok(());
                 }
             }

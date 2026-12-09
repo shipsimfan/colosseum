@@ -1,5 +1,7 @@
 use crate::{ReadImageFile, SingleValueReceiver, render::Texture};
+use alexandria::{Id, gpu::VulkanSemaphore};
 use colosseum_core::Error;
+use std::sync::Arc;
 
 mod is_complete;
 mod new;
@@ -21,11 +23,32 @@ enum LoadingTextureState {
 
         /// The name of the texture
         name: String,
+
+        /// Will mip-maps be generated for this texture?
+        generate_mipmaps: bool,
     },
 
     /// The texture is being transferred to the GPU
-    Transferring(SingleValueReceiver<(Texture, Option<u64>)>),
+    Transferring {
+        /// The receiver for the completion state
+        receiver: Option<SingleValueReceiver<(Texture, u64)>>,
 
-    /// Error
+        /// Will mip-maps be generated for this texture?
+        generate_mipmaps: bool,
+    },
+
+    /// Mip-maps are being generated for the texture
+    GeneratingMipmaps {
+        /// The texture for which mip-maps are being generated
+        texture: Id<Texture>,
+
+        /// The timeline semaphore for synchronization
+        semaphore: Arc<VulkanSemaphore>,
+
+        /// The value of the timeline semaphore when the mip-map generation should be considered complete
+        value: u64,
+    },
+
+    /// The texture failed to load due to an error
     Error(Error),
 }

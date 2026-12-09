@@ -35,12 +35,12 @@ fn create_default_texture<C: Into<Color4u<Srgb>>>(
     gpu_transfer_queue: &mut Option<(&mut RenderGpuTransferQueue, &mut VulkanQueue)>,
 ) -> Result<Id<Texture>> {
     // Start the transfer
-    let mut loading_texture = assets.create_texture(name, Image4::filled(color, 1, 1))?;
+    let mut loading_texture = assets.create_texture(name, Image4::filled(color, 1, 1), false)?;
 
     // Wait for the transfer to complete
     match gpu_transfer_queue {
         Some((transfer_queue, queue)) => {
-            while !loading_texture.is_complete(assets) {
+            while !loading_texture.is_complete(assets)? {
                 transfer_queue.handle_command(queue, true)?;
             }
         }

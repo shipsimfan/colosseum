@@ -2,7 +2,7 @@ use crate::{
     FileIo,
     render::{GpuTransferQueue, GraphicsDevice, Mesh, Texture},
 };
-use alexandria::{Id, SlotMap};
+use alexandria::{Id, SlotMap, gpu::VulkanSemaphore};
 use std::sync::Arc;
 
 mod allocator;
@@ -11,7 +11,9 @@ mod complete_mesh;
 mod complete_texture;
 mod create_mesh;
 mod create_texture;
+mod generate_mip_maps;
 mod get;
+mod insert_texture;
 mod insert_texture_barriers;
 mod load_mesh;
 mod load_texture;
@@ -46,4 +48,19 @@ pub struct Assets {
 
     /// The set of textures that need acquire pipeline barriers
     transferred_textures: Vec<(Id<Texture>, u64)>,
+
+    /// The textures that need mip-maps generated
+    mip_map_textures: Vec<(Id<Texture>, u64, u64)>,
+
+    /// The semaphore for synchronizing mip-map generation
+    mip_map_semaphore: Arc<VulkanSemaphore>,
+
+    /// The value of the mip-map semaphore
+    mip_map_semaphore_value: u64,
+
+    /// The last mip-map semaphore value that was waited on
+    waited_mip_maps: u64,
+
+    /// The maximum value of the mip-map semaphore that has completed
+    completed_mip_maps: u64,
 }

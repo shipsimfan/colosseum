@@ -14,7 +14,6 @@ use alexandria::{
 };
 use colosseum_core::new_error;
 use mosaic::Image4;
-use std::sync::Arc;
 
 impl RenderGpuTransferQueue {
     /// Handle a single command from the transfer queue, returning `true` if a command was handled
@@ -39,13 +38,11 @@ impl RenderGpuTransferQueue {
             GpuTransferCommand::Texture {
                 image,
                 texture,
+                generate_mipmaps,
                 sender,
             } => {
-                self.transfer_texture(&image, &texture, queue)?;
-                sender.send((
-                    texture,
-                    self.texture_semaphore.as_ref().map(|(_, value)| *value),
-                ))?;
+                self.transfer_texture(&image, &texture, generate_mipmaps, queue)?;
+                sender.send((texture, self.texture_semaphore_value))?;
             }
         }
 
@@ -96,6 +93,7 @@ impl RenderGpuTransferQueue {
         &mut self,
         image: &Image4,
         texture: &Texture,
+        generate_mipmaps: bool,
         queue: &mut VulkanQueue,
     ) -> Result<()> {
         let command_buffer = &mut self.command_pool[self.command_buffer_id];
@@ -114,7 +112,9 @@ impl RenderGpuTransferQueue {
             (image.width() as u32, image.height() as u32),
             self.source_queue_family,
             self.destination_queue_family,
-            &mut self.texture_semaphore,
+            generate_mipmaps,
+            &self.texture_semaphore,
+            &mut self.texture_semaphore_value,
         )
     }
 }
@@ -176,7 +176,9 @@ fn copy_image<S: Into<Vector2u>>(
     size: S,
     source_queue_family: u32,
     destination_queue_family: u32,
-    timeline_semaphore: &mut Option<(Arc<VulkanSemaphore>, u64)>,
+    generate_mipmaps: bool,
+    timeline_semaphore: &VulkanSemaphore,
+    timeline_semaphore_value: &mut u64,
 ) -> Result<()> {
     // Start the command buffer
     command_buffer
@@ -225,69 +227,75 @@ fn copy_image<S: Into<Vector2u>>(
     );
 
     // Transition the destination image to the render queue
-    let barrier = if timeline_semaphore.is_some() {
-        VulkanImageMemoryBarrier::new(
-            VulkanPipelineStageFlag::AllTransfer,
-            VulkanAccessFlag::TransferWrite,
-            VulkanPipelineStageFlag::None,
-            VulkanAccessFlag::None,
-            VulkanImageLayout::TransferDstOptimal,
-            VulkanImageLayout::ShaderReadOnlyOptimal,
-            source_queue_family,
-            destination_queue_family,
-            dst,
-            VulkanImageAspectFlag::Color,
+    if destination_queue_family != VK_QUEUE_FAMILY_IGNORED {
+        command_buffer.cmd_pipeline_barrier2(
             0,
-            1,
+            &[],
+            &[],
+            &[VulkanImageMemoryBarrier::new(
+                VulkanPipelineStageFlag::AllTransfer,
+                VulkanAccessFlag::TransferWrite,
+                VulkanPipelineStageFlag::None,
+                VulkanAccessFlag::None,
+                VulkanImageLayout::TransferDstOptimal,
+                if generate_mipmaps {
+                    VulkanImageLayout::TransferSrcOptimal
+                } else {
+                    VulkanImageLayout::ShaderReadOnlyOptimal
+                },
+                source_queue_family,
+                destination_queue_family,
+                dst,
+                VulkanImageAspectFlag::Color,
+                0,
+                1,
+                0,
+                1,
+            )],
+        );
+    } else if !generate_mipmaps {
+        command_buffer.cmd_pipeline_barrier2(
             0,
-            1,
-        )
-    } else {
-        VulkanImageMemoryBarrier::new(
-            VulkanPipelineStageFlag::AllTransfer,
-            VulkanAccessFlag::TransferWrite,
-            VulkanPipelineStageFlag::FragmentShader,
-            VulkanAccessFlag::ShaderRead,
-            VulkanImageLayout::TransferDstOptimal,
-            VulkanImageLayout::ShaderReadOnlyOptimal,
-            VK_QUEUE_FAMILY_IGNORED,
-            VK_QUEUE_FAMILY_IGNORED,
-            dst,
-            VulkanImageAspectFlag::Color,
-            0,
-            1,
-            0,
-            1,
-        )
-    };
-
-    command_buffer.cmd_pipeline_barrier2(0, &[], &[], &[barrier]);
+            &[],
+            &[],
+            &[VulkanImageMemoryBarrier::new(
+                VulkanPipelineStageFlag::AllTransfer,
+                VulkanAccessFlag::TransferWrite,
+                VulkanPipelineStageFlag::FragmentShader,
+                VulkanAccessFlag::ShaderRead,
+                VulkanImageLayout::TransferDstOptimal,
+                VulkanImageLayout::ShaderReadOnlyOptimal,
+                VK_QUEUE_FAMILY_IGNORED,
+                VK_QUEUE_FAMILY_IGNORED,
+                dst,
+                VulkanImageAspectFlag::Color,
+                0,
+                1,
+                0,
+                1,
+            )],
+        );
+    }
 
     // Submit the copy commands
     command_buffer
         .end()
         .map_err(|error| new_error!("unable to end transfer command buffer - {}", error))?;
 
-    let semaphore_submit_info = timeline_semaphore.as_mut().map(|(semaphore, value)| {
-        *value += 1;
-        [VulkanSemaphoreSubmitInfo::new(
-            semaphore,
-            *value,
-            VulkanPipelineStageFlag::AllTransfer,
-            0,
-            None,
-        )]
-    });
+    *timeline_semaphore_value += 1;
     queue
         .submit(
             &[VulkanSubmitInfo::new(
                 0,
                 &[],
                 &[VulkanCommandBufferSubmitInfo::new(command_buffer, 0)],
-                match &semaphore_submit_info {
-                    Some(info) => info,
-                    None => &[],
-                },
+                &[VulkanSemaphoreSubmitInfo::new(
+                    timeline_semaphore,
+                    *timeline_semaphore_value,
+                    VulkanPipelineStageFlag::AllTransfer,
+                    0,
+                    None,
+                )],
             )],
             Some(fence),
         )

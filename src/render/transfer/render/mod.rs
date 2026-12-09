@@ -34,5 +34,8 @@ pub(in crate::render) struct RenderGpuTransferQueue {
     destination_queue_family: u32,
 
     /// The timeline semaphore and its current value for synchronizing texture transfers
-    texture_semaphore: Option<(Arc<VulkanSemaphore>, u64)>,
+    texture_semaphore: Arc<VulkanSemaphore>,
+
+    /// The current value of the texture semaphore for synchronizing texture transfers
+    texture_semaphore_value: u64,
 }
