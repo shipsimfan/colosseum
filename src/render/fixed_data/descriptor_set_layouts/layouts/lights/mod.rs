@@ -21,7 +21,5 @@ pub(in crate::render::fixed_data::descriptor_set_layouts) fn create(
     layouts.create::<LightsDsl>(device)?;
     layouts.create::<DirectionalLightDsl>(device)?;
     layouts.create::<PointLightDsl>(device)?;
-    layouts.create::<SpotLightDsl>(device)?;
-
-    Ok(())
+    layouts.create::<SpotLightDsl>(device)
 }

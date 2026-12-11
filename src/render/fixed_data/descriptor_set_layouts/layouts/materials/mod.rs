@@ -15,7 +15,5 @@ pub(in crate::render::fixed_data::descriptor_set_layouts) fn create(
     device: &GraphicsDevice,
 ) -> Result<()> {
     layouts.create::<UnlitMaterialDsl>(device)?;
-    layouts.create::<LitMaterialDsl>(device)?;
-
-    Ok(())
+    layouts.create::<LitMaterialDsl>(device)
 }
