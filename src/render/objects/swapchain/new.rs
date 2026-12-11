@@ -93,6 +93,7 @@ impl Swapchain {
             image_index: 0,
             valid: true,
             suboptimal: false,
+            format: swapchain_format,
         })
     }
 }

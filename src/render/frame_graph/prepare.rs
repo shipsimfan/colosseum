@@ -43,6 +43,7 @@ impl<Game: crate::Game> FrameGraph<Game> {
             &samplers,
             &settings,
             &skybox,
+            swapchain.format(),
         )?;
 
         // Handle resizing if needed

@@ -7,11 +7,11 @@ use crate::{
             FrameGraphBuilder, FrameGraphResourceId, FrameGraphResourceKind, FrameGraphResources,
             FrameGraphStructure, FxaaNode, LitForwardRenderNode, ProceduralSkyNode,
             QuantizationNode, RenderScaleNode, ShadowMapNode, SkyboxType, SolidColorSkyNode,
-            ToneMapNode, UnlitForwardRenderNode,
+            ToneMapNode, UiCompositeNode, UnlitForwardRenderNode,
         },
     },
 };
-use alexandria::gpu::VulkanAttachmentLoadOp;
+use alexandria::gpu::{VulkanAttachmentLoadOp, VulkanFormat};
 use colosseum_ecs::Commands;
 
 impl<Game: crate::Game> FrameGraph<Game> {
@@ -25,6 +25,7 @@ impl<Game: crate::Game> FrameGraph<Game> {
         samplers: &Samplers,
         settings: &Game::SettingsCache,
         skybox: &Skybox,
+        swapchain_format: VulkanFormat,
     ) -> Result<()> {
         let structure = FrameGraphStructure::new::<Game>(settings, skybox);
         if self.structure.as_ref() == Some(&structure) {
@@ -81,6 +82,21 @@ impl<Game: crate::Game> FrameGraph<Game> {
         // Quantization
         QuantizationNode::add(
             aa_output,
+            FrameGraphResourceId::SWAPCHAIN_IMAGE,
+            samplers,
+            &mut builder,
+        )?;
+
+        /* UI */
+        let ui = builder.create_resource(
+            "UI",
+            swapchain_format,
+            FrameGraphResourceKind::Native,
+            VulkanAttachmentLoadOp::Clear,
+        );
+
+        UiCompositeNode::add(
+            ui,
             FrameGraphResourceId::SWAPCHAIN_IMAGE,
             samplers,
             &mut builder,

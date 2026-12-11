@@ -1,5 +1,8 @@
 use crate::render::Swapchain;
-use alexandria::{gpu::VulkanImageView, math::Vector2u};
+use alexandria::{
+    gpu::{VulkanFormat, VulkanImageView},
+    math::Vector2u,
+};
 use std::sync::Arc;
 
 impl Swapchain {
@@ -21,5 +24,10 @@ impl Swapchain {
     /// Get the size of the swapchain images
     pub fn size(&self) -> Vector2u {
         self.size
+    }
+
+    /// Get the format of the swapchain images
+    pub fn format(&self) -> VulkanFormat {
+        self.format
     }
 }

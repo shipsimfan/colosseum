@@ -19,6 +19,7 @@ mod render_scale;
 mod shadow_map;
 mod solid_color_sky;
 mod tone_map;
+mod ui_composite;
 mod unlit_forward_render;
 
 pub(in crate::render::frame_graph) use node::*;
@@ -32,6 +33,7 @@ pub(in crate::render::frame_graph) use render_scale::*;
 pub(in crate::render::frame_graph) use shadow_map::*;
 pub(in crate::render::frame_graph) use solid_color_sky::*;
 pub(in crate::render::frame_graph) use tone_map::*;
+pub(in crate::render::frame_graph) use ui_composite::*;
 pub(in crate::render::frame_graph) use unlit_forward_render::*;
 
 /// Creates the fixed resources for the frame graph
@@ -49,5 +51,6 @@ pub(in crate::render) fn create_frame_graph_resources<Game: crate::Game>(
     ShadowMapNode::<PointLight>::create_resources(world, device)?;
     ShadowMapNode::<SpotLight>::create_resources(world, device)?;
     SolidColorSkyNode::create_resources(world, device)?;
-    ToneMapNode::<Game>::create_resources(world, device)
+    ToneMapNode::<Game>::create_resources(world, device)?;
+    UiCompositeNode::create_resources(world, device)
 }

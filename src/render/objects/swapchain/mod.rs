@@ -1,11 +1,10 @@
+use crate::render::GraphicsDevice;
 use alexandria::{
-    gpu::{VulkanColorSpace, VulkanImageView, VulkanSwapchain},
+    gpu::{VulkanColorSpace, VulkanFormat, VulkanImageView, VulkanSwapchain},
     math::Vector2u,
 };
 use colosseum_core::Logger;
 use std::sync::Arc;
-
-use crate::render::GraphicsDevice;
 
 mod acquire;
 mod drop;
@@ -38,6 +37,9 @@ pub(in crate::render) struct Swapchain {
 
     /// Is the swapchain currently suboptimal?
     suboptimal: bool,
+
+    /// The format of the swapchain images
+    format: VulkanFormat,
 }
 
 impl Swapchain {
